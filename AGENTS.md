@@ -37,29 +37,29 @@ Este documento reúne todas as diretrizes técnicas, arquiteturais, de gameplay,
 /home/anon/Dying Horiozn/
 ├── 01_Documentacao/                 # GDD, documentação de game design, lore e mecânicas
 ├── 02_Concept_Art_e_Mapas/          # Esboços visuais, conceitos de zonas, monstros e UI
-├── 03_Sprites_e_PixelArt/           # Repositório de sprites brutos e spritesheets
-│   ├── Armas/                       # Sprites originais de armamentos e projéteis
-│   ├── Inimigos/                    # Spritesheets e frames individuais dos monstros
-│   ├── Personagens/                 # Sprites e animações do Sobrevivente
-│   └── Tilemaps/                    # Tilesets 16x16 Wang e atlas da Zona Litoral
-├── DyingHorizon/                    # Projeto Unity 6 URP 2D
-│   ├── Assets/
-│   │   ├── Editor/                  # Scripts de automação, build de cena e inspetores
-│   │   ├── Scenes/                  # Cenas principais (SampleScene.unity)
-│   │   ├── Scripts/                 # Lógica de gameplay em C#
-│   │   │   ├── Environment/         # Gerador procedural, YSort2D, TreeCanopyFader2D
-│   │   │   ├── GameHUD.cs           # Interface visual, barras de vida e radiação
-│   │   │   ├── GameLoop.cs          # Máquina de estados (Running, Victory, Defeat)
-│   │   │   ├── MutantEnemy2D.cs     # IA, perseguição, desvio de obstáculos e dano
-│   │   │   ├── PlayerController2D.cs# Controles WASD, física e animação de passos
-│   │   │   ├── Projectile2D.cs      # Física e colisão de projéteis
-│   │   │   ├── WeaponController2D.cs# Mira 360°, cadência, recuo e disparos
-│   │   │   └── WeaponPickup2D.cs    # Coleta de armamentos no chão
-│   │   ├── Sprites/                 # Sprites importados e configurados na Unity
-│   │   └── Tilemaps/                # RuleTiles e tilesets da Zona Litoral
-│   └── Builds/Linux/                # Executáveis standalone compilados
-├── AGENTS.md                        # Este guia de governança e arquitetura
-└── .gitignore                       # Proteção contra vazamento de credenciais e caches
+└── DyingHorizon/                    # Repositório Git oficial & Projeto Unity 6 URP 2D
+    ├── AGENTS.md                    # Único guia de governança e arquitetura do projeto
+    ├── .gitignore                   # Proteção contra vazamento de credenciais e caches Unity
+    ├── Sprites/                     # Repositório de sprites brutos, frames e tilesets (fora de Assets/)
+    │   ├── Armas/                   # Sprites originais de armamentos e projéteis
+    │   ├── Inimigos/                # Birdie, Kraby e Zombie (spritesheets e frames individuais)
+    │   ├── Personagens/             # Sobrevivente (idle e frames de caminhada)
+    │   └── Tilemaps/                # Zona Litoral (Props, Tiles 16x16 Wang, Tilesets, ondas)
+    ├── Assets/
+    │   ├── Editor/                  # Scripts de automação, build de cena e inspetores
+    │   ├── Scenes/                  # Cenas principais (SampleScene.unity)
+    │   ├── Scripts/                 # Lógica de gameplay em C#
+    │   │   ├── Environment/         # Gerador procedural, YSort2D, TreeCanopyFader2D
+    │   │   ├── GameHUD.cs           # Interface visual, barras de vida e radiação
+    │   │   ├── GameLoop.cs          # Máquina de estados (Running, Victory, Defeat)
+    │   │   ├── MutantEnemy2D.cs     # IA, perseguição, desvio de obstáculos e dano
+    │   │   ├── PlayerController2D.cs# Controles WASD, física e animação de passos
+    │   │   ├── Projectile2D.cs      # Física e colisão de projéteis
+    │   │   ├── WeaponController2D.cs# Mira 360°, cadência, recuo e disparos
+    │   │   └── WeaponPickup2D.cs    # Coleta de armamentos no chão
+    │   ├── Sprites/                 # Sprites importados e configurados na Unity
+    │   └── Tilemaps/                # RuleTiles e tilesets da Zona Litoral
+    └── Builds/Linux/                # Executáveis standalone compilados
 ```
 
 ---
