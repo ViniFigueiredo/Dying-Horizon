@@ -35,11 +35,11 @@ Este documento reúne todas as diretrizes técnicas, arquiteturais, de gameplay,
 ## 3. Estrutura do Workspace e Repositórios
 ```text
 /home/anon/Dying Horiozn/
-├── 01_Documentacao/                 # GDD, documentação de game design, lore e mecânicas
-├── 02_Concept_Art_e_Mapas/          # Esboços visuais, conceitos de zonas, monstros e UI
 └── DyingHorizon/                    # Repositório Git oficial & Projeto Unity 6 URP 2D
     ├── AGENTS.md                    # Único guia de governança e arquitetura do projeto
     ├── .gitignore                   # Proteção contra vazamento de credenciais e caches Unity
+    ├── Documentacao/                # GDD, detalhamento dos esboços e referências acadêmicas
+    ├── Concept_Art_e_Mapas/         # Esboços visuais, conceitos de zonas, monstros e UI
     ├── Sprites/                     # Repositório de sprites brutos, frames e tilesets (fora de Assets/)
     │   ├── Armas/                   # Sprites originais de armamentos e projéteis
     │   ├── Inimigos/                # Birdie, Kraby e Zombie (spritesheets e frames individuais)
