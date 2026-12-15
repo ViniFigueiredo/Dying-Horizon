@@ -1,0 +1,38 @@
+{
+  "input": "Sprites\\Generated\\Items\\raw_bandage.jpg",
+  "output": "Assets\\Sprites\\Generated\\Items\\item_bandage.png",
+  "dimensions": {
+    "width": 24,
+    "height": 24
+  },
+  "category": "item",
+  "recommended_ppu": 16,
+  "opaque_pixels": 400,
+  "transparent_pixels": 176,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 12,
+  "palette_hex": [
+    "#121211",
+    "#86898E",
+    "#94999F",
+    "#95141B",
+    "#A1AAB1",
+    "#B51A25",
+    "#B7C1C3",
+    "#D0D4D5",
+    "#DB1D23",
+    "#EDEDE4",
+    "#F45459",
+    "#FAFBF6"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}

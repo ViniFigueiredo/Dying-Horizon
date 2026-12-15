@@ -1,0 +1,29 @@
+services:
+  dying-horizon-server:
+    container_name: dying-horizon-server
+    build:
+      context: .
+      dockerfile: Server/Dockerfile
+    ports:
+      - "${DH_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ASPNETCORE_ENVIRONMENT: "Production"
+      PORT: "8080"
+      DH_PORT: "8080"
+      DH_WORLD_SEED: "${DH_WORLD_SEED:-2026}"
+      DH_CHUNKS_X: "${DH_CHUNKS_X:-16}"
+      DH_CHUNKS_Y: "${DH_CHUNKS_Y:-16}"
+      DH_MAX_PLAYERS: "${DH_MAX_PLAYERS:-100}"
+      DH_TICK_RATE: "${DH_TICK_RATE:-20}"
+      DH_AOI_RADIUS: "${DH_AOI_RADIUS:-28}"
+      DH_PVP_ENABLED: "${DH_PVP_ENABLED:-false}"
+      DH_PWA_ROOT: "${DH_PWA_ROOT:-wwwroot}"
+      DH_ALLOWED_ORIGINS: "${DH_ALLOWED_ORIGINS:-*}"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

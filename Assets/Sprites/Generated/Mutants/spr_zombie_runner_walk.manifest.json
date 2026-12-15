@@ -1,0 +1,212 @@
+{
+  "output": "Assets\\Sprites\\Generated\\Mutants\\spr_zombie_runner_walk.png",
+  "sheet_dimensions": {
+    "width": 512,
+    "height": 64
+  },
+  "frame_dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "frame_count": 8,
+  "layout": {
+    "cols": 8,
+    "rows": 1
+  },
+  "fps": 13.0,
+  "anchor": "bottom-center",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.0
+  },
+  "category": "enemy",
+  "recommended_ppu": 64,
+  "unique_colors": 18,
+  "palette_hex": [
+    "#060006",
+    "#221C19",
+    "#3C0200",
+    "#431936",
+    "#6B5B54",
+    "#753822",
+    "#860C01",
+    "#8A1656",
+    "#928A7E",
+    "#A45A43",
+    "#A63A66",
+    "#B52A22",
+    "#C4AD84",
+    "#CF796A",
+    "#DC4164",
+    "#E2C1B1",
+    "#EC46D2",
+    "#F12D1C"
+  ],
+  "preview_gif": "Sprites\\Generated\\Mutants\\preview_zombie_runner_8f.gif",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 64,
+    "pivot": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "spr_zombie_runner_walk_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 1,
+      "name": "spr_zombie_runner_walk_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 2,
+      "name": "spr_zombie_runner_walk_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 3,
+      "name": "spr_zombie_runner_walk_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 4,
+      "name": "spr_zombie_runner_walk_4",
+      "col": 4,
+      "row": 0,
+      "pil_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 5,
+      "name": "spr_zombie_runner_walk_5",
+      "col": 5,
+      "row": 0,
+      "pil_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 6,
+      "name": "spr_zombie_runner_walk_6",
+      "col": 6,
+      "row": 0,
+      "pil_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 7,
+      "name": "spr_zombie_runner_walk_7",
+      "col": 7,
+      "row": 0,
+      "pil_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    }
+  ]
+}

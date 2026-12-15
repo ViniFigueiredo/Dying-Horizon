@@ -1,0 +1,104 @@
+{
+  "name": "Dying Horizon 8-Bit Post-Apocalyptic Coastal Palette",
+  "version": "1.0.0",
+  "description": "Curated 32-color retro 8-bit palette harmonized with Dying Horizon's coastal wasteland sprites (Zona Litoral tilesets, rusted props, firearms, supply items, survivors, and radioactive mutants).",
+  "chroma_key_recommendations": {
+    "default": "#FF00FF",
+    "alternatives": [
+      "#00FFFF",
+      "#FF00AA",
+      "#00FF88"
+    ],
+    "notes": "Use #FF00FF (pure magenta) for almost all sprites because magenta does not appear in the Dying Horizon palette. If generating a neon/purple mutant effect, switch chroma key to #00FFFF."
+  },
+  "unity_ppu_rules": {
+    "character": { "ppu": 64, "typical_sizes": [64] },
+    "enemy": { "ppu": 64, "typical_sizes": [64] },
+    "weapon": { "ppu": 32, "typical_sizes": [32] },
+    "structure": { "ppu": 32, "typical_sizes": [32, 64] },
+    "tree": { "ppu": 24, "typical_sizes": [24, 48] },
+    "vegetation": { "ppu": 24, "typical_sizes": [24, 48] },
+    "tile": { "ppu": 16, "typical_sizes": [16] },
+    "item": { "ppu": 16, "typical_sizes": [16] },
+    "projectile": { "ppu": 16, "typical_sizes": [16] },
+    "shadow": { "ppu": 16, "typical_sizes": [16] },
+    "prop": { "ppu": 16, "typical_sizes": [16, 24, 32] }
+  },
+  "colors": [
+    { "name": "ink_black", "hex": "#101014", "group": "outline" },
+    { "name": "charcoal_dark", "hex": "#1E1816", "group": "outline" },
+    { "name": "deep_bark", "hex": "#2A1A0E", "group": "outline" },
+
+    { "name": "abyss_ocean", "hex": "#01224B", "group": "ocean" },
+    { "name": "deep_ocean", "hex": "#102E50", "group": "ocean" },
+    { "name": "coastal_water", "hex": "#245478", "group": "ocean" },
+    { "name": "shallow_water", "hex": "#4C88A8", "group": "ocean" },
+    { "name": "sea_foam", "hex": "#A8D8E6", "group": "ocean" },
+
+    { "name": "wet_sand", "hex": "#B48F51", "group": "sand" },
+    { "name": "warm_sand", "hex": "#CFA054", "group": "sand" },
+    { "name": "dry_sand", "hex": "#F1B55B", "group": "sand" },
+    { "name": "sunlit_sand", "hex": "#F7D479", "group": "sand" },
+
+    { "name": "coastal_dirt", "hex": "#6F553D", "group": "terrain" },
+    { "name": "dry_earth", "hex": "#9D7E52", "group": "terrain" },
+    { "name": "dead_grass", "hex": "#9A8348", "group": "terrain" },
+    { "name": "coastal_olive", "hex": "#B3A352", "group": "terrain" },
+
+    { "name": "pine_dark", "hex": "#247433", "group": "foliage" },
+    { "name": "palm_green", "hex": "#3F9630", "group": "foliage" },
+    { "name": "leaf_highlight", "hex": "#5BC225", "group": "foliage" },
+
+    { "name": "rust_shadow", "hex": "#492418", "group": "rust_wood" },
+    { "name": "rust_dark", "hex": "#6D341A", "group": "rust_wood" },
+    { "name": "rust_mid", "hex": "#854A29", "group": "rust_wood" },
+    { "name": "wood_mid", "hex": "#9C6A38", "group": "rust_wood" },
+    { "name": "wood_light", "hex": "#B8824A", "group": "rust_wood" },
+
+    { "name": "gunmetal_dark", "hex": "#262733", "group": "steel" },
+    { "name": "slate_mid", "hex": "#474C5D", "group": "steel" },
+    { "name": "steel_light", "hex": "#83868F", "group": "steel" },
+    { "name": "bone_white", "hex": "#E4E3DF", "group": "steel" },
+
+    { "name": "rad_green", "hex": "#50DC78", "group": "hazard" },
+    { "name": "rad_lime", "hex": "#B4E83C", "group": "hazard" },
+    { "name": "blood_crimson", "hex": "#A82428", "group": "hazard" },
+    { "name": "ember_orange", "hex": "#E1782A", "group": "hazard" }
+  ],
+  "presets": {
+    "master": [
+      "#101014", "#1E1816", "#2A1A0E",
+      "#01224B", "#102E50", "#245478", "#4C88A8", "#A8D8E6",
+      "#B48F51", "#CFA054", "#F1B55B", "#F7D479",
+      "#6F553D", "#9D7E52", "#9A8348", "#B3A352",
+      "#247433", "#3F9630", "#5BC225",
+      "#492418", "#6D341A", "#854A29", "#9C6A38", "#B8824A",
+      "#262733", "#474C5D", "#83868F", "#E4E3DF",
+      "#50DC78", "#B4E83C", "#A82428", "#E1782A"
+    ],
+    "coastal_terrain": [
+      "#01224B", "#102E50", "#245478", "#4C88A8", "#A8D8E6",
+      "#B48F51", "#CFA054", "#F1B55B", "#F7D479",
+      "#6F553D", "#9D7E52", "#9A8348", "#B3A352",
+      "#247433", "#3F9630", "#50DC78"
+    ],
+    "props_ruins": [
+      "#101014", "#1E1816", "#2A1A0E",
+      "#492418", "#6D341A", "#854A29", "#9C6A38", "#B8824A",
+      "#262733", "#474C5D", "#83868F", "#E4E3DF",
+      "#247433", "#3F9630", "#6F553D", "#E1782A"
+    ],
+    "weapons_gear": [
+      "#101014", "#1E1816", "#2A1A0E",
+      "#262733", "#474C5D", "#83868F", "#E4E3DF",
+      "#492418", "#6D341A", "#854A29", "#9C6A38", "#B8824A",
+      "#50DC78", "#A82428", "#E1782A", "#F7D479"
+    ],
+    "mutants_radiation": [
+      "#101014", "#1E1816", "#2A1A0E",
+      "#247433", "#3F9630", "#5BC225", "#50DC78", "#B4E83C",
+      "#A82428", "#E1782A", "#6D341A", "#9D7E52",
+      "#262733", "#474C5D", "#83868F", "#E4E3DF"
+    ]
+  }
+}

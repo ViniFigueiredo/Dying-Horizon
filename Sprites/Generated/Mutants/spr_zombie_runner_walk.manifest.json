@@ -1,0 +1,136 @@
+{
+  "output": "Assets\\Sprites\\Generated\\Mutants\\spr_zombie_runner_walk.png",
+  "sheet_dimensions": {
+    "width": 256,
+    "height": 64
+  },
+  "frame_dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "frame_count": 4,
+  "layout": {
+    "cols": 4,
+    "rows": 1
+  },
+  "fps": 10.0,
+  "anchor": "bottom-center",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.0
+  },
+  "category": "enemy",
+  "recommended_ppu": 64,
+  "unique_colors": 18,
+  "palette_hex": [
+    "#060006",
+    "#351611",
+    "#3C383D",
+    "#4D2922",
+    "#63645B",
+    "#6A1224",
+    "#6D3B35",
+    "#7B7969",
+    "#8D917A",
+    "#901342",
+    "#942A26",
+    "#974443",
+    "#9C6C5E",
+    "#B57F75",
+    "#B8A485",
+    "#CDC3A8",
+    "#CE523A",
+    "#D57161"
+  ],
+  "preview_gif": "Sprites\\Generated\\Mutants\\preview_zombie_runner_walk.gif",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 64,
+    "pivot": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "spr_zombie_runner_walk_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Mutants\\Frames\\spr_zombie_runner_walk_0.png"
+    },
+    {
+      "index": 1,
+      "name": "spr_zombie_runner_walk_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Mutants\\Frames\\spr_zombie_runner_walk_1.png"
+    },
+    {
+      "index": 2,
+      "name": "spr_zombie_runner_walk_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Mutants\\Frames\\spr_zombie_runner_walk_2.png"
+    },
+    {
+      "index": 3,
+      "name": "spr_zombie_runner_walk_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Mutants\\Frames\\spr_zombie_runner_walk_3.png"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "input": "Sprites\\Generated\\Weapons\\raw_hatchet.jpg",
+  "output": "Assets\\Sprites\\Generated\\Weapons\\wpn_hatchet.png",
+  "dimensions": {
+    "width": 32,
+    "height": 32
+  },
+  "category": "weapon",
+  "recommended_ppu": 32,
+  "opaque_pixels": 146,
+  "transparent_pixels": 878,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#060006",
+    "#26242C",
+    "#3B393D",
+    "#434A52",
+    "#533429",
+    "#555D65",
+    "#717A81",
+    "#745A42",
+    "#7B4C32",
+    "#8A949B",
+    "#8D5D3B",
+    "#9CAAAE",
+    "#A5714A",
+    "#B49266",
+    "#B5BABD",
+    "#D4D9DC"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

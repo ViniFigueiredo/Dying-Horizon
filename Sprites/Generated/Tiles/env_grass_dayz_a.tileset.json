@@ -1,0 +1,40 @@
+{
+  "mode": "tile",
+  "input": "Sprites\\Generated\\Tiles\\raw_grass_dayz_a.jpg",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\env_grass_dayz_a.png",
+  "tile_size": 32,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#3A281E",
+    "#3B3D26",
+    "#46492E",
+    "#4B3427",
+    "#545535",
+    "#655D3B",
+    "#6A6A3B",
+    "#6A7544",
+    "#796D3A",
+    "#7A7A4C",
+    "#84723D",
+    "#8C7C44",
+    "#92834C",
+    "#9C8B4E"
+  ],
+  "seamless_check": {
+    "horizontal_edge_delta": 9.44,
+    "vertical_edge_delta": 8.48,
+    "interior_neighbor_delta": 16.85,
+    "seam_ratio": 0.53,
+    "seamless_score": 100.0,
+    "is_seamless": true
+  },
+  "preview_3x3": "Sprites\\Generated\\Tiles\\preview_grass_dayz_a_3x3.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

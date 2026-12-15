@@ -11,9 +11,17 @@
 # Visual Studio / VS Code
 .vs/
 .idea/
-*.csproj
+/*.csproj
 *.unityproj
-*.sln
+/*.sln
+!Server/**/*.csproj
+!Server/**/*.sln
+Server/**/bin/
+Server/**/obj/
+
+# Staged WebGL PWA release assets (keep .gitkeep tracked for Docker/CI)
+Server/DyingHorizon.Server/wwwroot/*
+!Server/DyingHorizon.Server/wwwroot/.gitkeep
 *.suo
 *.tmp
 *.user
@@ -57,3 +65,7 @@ Thumbs.db
 service-account*.json
 client_secret*.json
 mcp*.json
+
+# Unity WebGL Burst scratch & local IDE config
+/[Dd]ata/
+.vsconfig

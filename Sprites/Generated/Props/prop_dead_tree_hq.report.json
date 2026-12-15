@@ -1,0 +1,40 @@
+{
+  "input": "Sprites\\Generated\\Props\\raw_dead_tree_hq.jpg",
+  "output": "Assets\\Sprites\\Generated\\Props\\prop_dead_tree_hq.png",
+  "dimensions": {
+    "width": 48,
+    "height": 48
+  },
+  "category": "tree",
+  "recommended_ppu": 24,
+  "opaque_pixels": 628,
+  "transparent_pixels": 1676,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#1A141A",
+    "#2B252B",
+    "#36322C",
+    "#432C34",
+    "#433C34",
+    "#4B453E",
+    "#564B45",
+    "#5A3E4A",
+    "#5D554C",
+    "#6D655A",
+    "#7E7665",
+    "#897C6D",
+    "#928573",
+    "#A19183"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 24
+  }
+}

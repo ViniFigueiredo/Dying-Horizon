@@ -1,0 +1,40 @@
+{
+  "mode": "tile",
+  "input": "Sprites\\Generated\\Tiles\\raw_radiation_ground.jpg",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\env_radiation_crater_hq.png",
+  "tile_size": 32,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#252521",
+    "#383931",
+    "#3A5C2C",
+    "#426B32",
+    "#43842A",
+    "#459C25",
+    "#49533A",
+    "#4C7A34",
+    "#4D942E",
+    "#51A52E",
+    "#52B42A",
+    "#63C132",
+    "#6BD22A",
+    "#74E22C"
+  ],
+  "seamless_check": {
+    "horizontal_edge_delta": 7.7,
+    "vertical_edge_delta": 38.45,
+    "interior_neighbor_delta": 30.34,
+    "seam_ratio": 0.76,
+    "seamless_score": 100.0,
+    "is_seamless": true
+  },
+  "preview_3x3": "Sprites\\Generated\\Tiles\\preview_radiation_crater_hq_3x3.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

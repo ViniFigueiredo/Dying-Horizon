@@ -1,0 +1,40 @@
+{
+  "mode": "tile",
+  "input": "Sprites\\Generated\\Tiles\\raw_dirt_road_hq.jpg",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\env_dirt_road_hq.png",
+  "tile_size": 32,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#3E291D",
+    "#442D20",
+    "#493124",
+    "#4D3629",
+    "#553A29",
+    "#56493D",
+    "#583D2C",
+    "#5C4D41",
+    "#645244",
+    "#654B2C",
+    "#695649",
+    "#6E5C4D",
+    "#765932",
+    "#8C6D3E"
+  ],
+  "seamless_check": {
+    "horizontal_edge_delta": 2.27,
+    "vertical_edge_delta": 2.11,
+    "interior_neighbor_delta": 7.77,
+    "seam_ratio": 0.28,
+    "seamless_score": 100.0,
+    "is_seamless": true
+  },
+  "preview_3x3": "Sprites\\Generated\\Tiles\\preview_dirt_road_hq_3x3.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

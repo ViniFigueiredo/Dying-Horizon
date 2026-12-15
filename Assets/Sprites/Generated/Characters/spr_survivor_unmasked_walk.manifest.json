@@ -1,0 +1,214 @@
+{
+  "output": "Assets\\Sprites\\Generated\\Characters\\spr_survivor_unmasked_walk.png",
+  "sheet_dimensions": {
+    "width": 512,
+    "height": 64
+  },
+  "frame_dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "frame_count": 8,
+  "layout": {
+    "cols": 8,
+    "rows": 1
+  },
+  "fps": 10.0,
+  "anchor": "bottom-center",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.0
+  },
+  "category": "character",
+  "recommended_ppu": 64,
+  "unique_colors": 20,
+  "palette_hex": [
+    "#060006",
+    "#2D272D",
+    "#3D1C0B",
+    "#44463B",
+    "#5D2E1F",
+    "#6A5C37",
+    "#6E705B",
+    "#741469",
+    "#7E2C4B",
+    "#863D24",
+    "#8C5143",
+    "#8C8052",
+    "#9D9469",
+    "#AA644A",
+    "#CBACA1",
+    "#CC8E74",
+    "#DB7F58",
+    "#F5AC72",
+    "#FAEACC",
+    "#FFCA9C"
+  ],
+  "preview_gif": "Sprites\\Generated\\Characters\\preview_survivor_unmasked_walk_8f.gif",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 64,
+    "pivot": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "spr_survivor_unmasked_walk_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 1,
+      "name": "spr_survivor_unmasked_walk_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 2,
+      "name": "spr_survivor_unmasked_walk_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 3,
+      "name": "spr_survivor_unmasked_walk_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 4,
+      "name": "spr_survivor_unmasked_walk_4",
+      "col": 4,
+      "row": 0,
+      "pil_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 5,
+      "name": "spr_survivor_unmasked_walk_5",
+      "col": 5,
+      "row": 0,
+      "pil_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 6,
+      "name": "spr_survivor_unmasked_walk_6",
+      "col": 6,
+      "row": 0,
+      "pil_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 7,
+      "name": "spr_survivor_unmasked_walk_7",
+      "col": 7,
+      "row": 0,
+      "pil_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    }
+  ]
+}

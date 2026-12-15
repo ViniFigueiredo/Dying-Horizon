@@ -1,0 +1,138 @@
+{
+  "output": "Assets\\Sprites\\Generated\\Characters\\spr_survivor_unmasked_walk.png",
+  "sheet_dimensions": {
+    "width": 256,
+    "height": 64
+  },
+  "frame_dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "frame_count": 4,
+  "layout": {
+    "cols": 4,
+    "rows": 1
+  },
+  "fps": 8.0,
+  "anchor": "bottom-center",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.0
+  },
+  "category": "character",
+  "recommended_ppu": 64,
+  "unique_colors": 20,
+  "palette_hex": [
+    "#060006",
+    "#221A29",
+    "#241A0A",
+    "#353A1A",
+    "#43443B",
+    "#441504",
+    "#4B112A",
+    "#556133",
+    "#59351B",
+    "#62463B",
+    "#6D6E4C",
+    "#7F251D",
+    "#81522D",
+    "#8D7E52",
+    "#AB5C3D",
+    "#CD7A52",
+    "#D3A38C",
+    "#E49574",
+    "#ECB496",
+    "#F9D6BB"
+  ],
+  "preview_gif": "Sprites\\Generated\\Characters\\preview_survivor_unmasked_walk.gif",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 64,
+    "pivot": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "spr_survivor_unmasked_walk_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Characters\\Frames\\spr_survivor_unmasked_walk_0.png"
+    },
+    {
+      "index": 1,
+      "name": "spr_survivor_unmasked_walk_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Characters\\Frames\\spr_survivor_unmasked_walk_1.png"
+    },
+    {
+      "index": 2,
+      "name": "spr_survivor_unmasked_walk_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Characters\\Frames\\spr_survivor_unmasked_walk_2.png"
+    },
+    {
+      "index": 3,
+      "name": "spr_survivor_unmasked_walk_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Characters\\Frames\\spr_survivor_unmasked_walk_3.png"
+    }
+  ]
+}

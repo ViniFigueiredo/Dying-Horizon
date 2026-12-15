@@ -1,0 +1,42 @@
+{
+  "input": "Sprites\\Generated\\Weapons\\raw_sniper_rifle.jpg",
+  "output": "Assets\\Sprites\\Generated\\Weapons\\wpn_sniper_rifle.png",
+  "dimensions": {
+    "width": 32,
+    "height": 32
+  },
+  "category": "weapon",
+  "recommended_ppu": 32,
+  "opaque_pixels": 116,
+  "transparent_pixels": 908,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#120C12",
+    "#241C23",
+    "#2A2C39",
+    "#363641",
+    "#43424A",
+    "#532A24",
+    "#535461",
+    "#5C626C",
+    "#6A3B2C",
+    "#735642",
+    "#7D8589",
+    "#895133",
+    "#9C633C",
+    "#B47449",
+    "#B49D7C",
+    "#BE8153"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

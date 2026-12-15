@@ -1,0 +1,40 @@
+{
+  "mode": "tile",
+  "input": "Sprites\\Generated\\Tiles\\raw_sand_coastal_hq.jpg",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\env_sand_coastal_hq.png",
+  "tile_size": 32,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#544532",
+    "#62533E",
+    "#655948",
+    "#6B5D33",
+    "#726554",
+    "#7C6D3E",
+    "#827446",
+    "#8B7C4A",
+    "#8D795A",
+    "#9D8560",
+    "#AA936C",
+    "#B39D78",
+    "#C6B08B",
+    "#D5C1A1"
+  ],
+  "seamless_check": {
+    "horizontal_edge_delta": 25.03,
+    "vertical_edge_delta": 29.78,
+    "interior_neighbor_delta": 29.44,
+    "seam_ratio": 0.93,
+    "seamless_score": 100.0,
+    "is_seamless": true
+  },
+  "preview_3x3": "Sprites\\Generated\\Tiles\\preview_sand_coastal_hq_3x3.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

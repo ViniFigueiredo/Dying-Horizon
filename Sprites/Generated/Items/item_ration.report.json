@@ -1,0 +1,39 @@
+{
+  "input": "Sprites\\Generated\\Items\\raw_ration.jpg",
+  "output": "Assets\\Sprites\\Generated\\Items\\item_ration.png",
+  "dimensions": {
+    "width": 16,
+    "height": 16
+  },
+  "category": "item",
+  "recommended_ppu": 16,
+  "opaque_pixels": 149,
+  "transparent_pixels": 107,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 13,
+  "palette_hex": [
+    "#1C1A1A",
+    "#1E1816",
+    "#414522",
+    "#464C23",
+    "#4D5425",
+    "#515729",
+    "#545B28",
+    "#59622C",
+    "#643916",
+    "#6E733D",
+    "#727643",
+    "#733D16",
+    "#959561"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}

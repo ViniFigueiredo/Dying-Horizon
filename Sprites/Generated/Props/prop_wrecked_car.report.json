@@ -1,0 +1,46 @@
+{
+  "input": "Sprites\\Generated\\Props\\raw_wrecked_car.jpg",
+  "output": "Assets\\Sprites\\Generated\\Props\\prop_wrecked_car.png",
+  "dimensions": {
+    "width": 48,
+    "height": 48
+  },
+  "category": "structure",
+  "recommended_ppu": 32,
+  "opaque_pixels": 855,
+  "transparent_pixels": 1449,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 20,
+  "palette_hex": [
+    "#140E14",
+    "#2D2D2D",
+    "#3C4444",
+    "#462E23",
+    "#505A5B",
+    "#554B42",
+    "#5A3D2B",
+    "#636D6A",
+    "#6C5B45",
+    "#7A4D32",
+    "#7B6951",
+    "#7F7A66",
+    "#8D5C3B",
+    "#928D7B",
+    "#966E4A",
+    "#A49C84",
+    "#AD9169",
+    "#B5AD94",
+    "#BDBAAD",
+    "#DCDAD4"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

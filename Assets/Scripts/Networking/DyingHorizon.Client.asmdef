@@ -1,0 +1,19 @@
+{
+  "name": "DyingHorizon.Client",
+  "rootNamespace": "DyingHorizon.Client",
+  "references": [
+    "DyingHorizon.Shared",
+    "Unity.InputSystem",
+    "Unity.TextMeshPro",
+    "Unity.2D.Tilemap.Extras"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

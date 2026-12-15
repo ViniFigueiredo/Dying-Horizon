@@ -67,7 +67,6 @@ public static class BuildSampleScene
     {
         var scene = EditorSceneManager.GetActiveScene();
 
-        // 0. Configure 8-bit character, item, prop & animated wave sprites (Point, Uncompressed)
         var charSpritesList = new System.Collections.Generic.List<string> {
             "Assets/Sprites/Survivor.png",
             "Assets/Sprites/Survivor_Walk_0.png",
@@ -91,7 +90,6 @@ public static class BuildSampleScene
         ConfigurePixelSprite("Assets/Sprites/Environment/ZonaLitoral/Props/prop_coastal_palm.png", 24f);
         ConfigurePixelSprite("Assets/Sprites/Environment/ZonaLitoral/Props/prop_coastal_pine.png", 24f);
 
-        // Configure 8-bit weapons & projectile sprites (Point, Uncompressed)
         string[] weaponSprites = {
             "Assets/Sprites/Weapons/wpn_pistol_1911.png",
             "Assets/Sprites/Weapons/wpn_shotgun_rusty.png",
@@ -101,7 +99,6 @@ public static class BuildSampleScene
         ConfigurePixelSprite("Assets/Sprites/Weapons/spr_bullet_8bit.png", 16f);
         ConfigurePixelSprite("Assets/Sprites/Weapons/spr_muzzle_flash_8bit.png", 16f);
 
-        // Configure 8-bit ocean wave & surf foam frames (16x16, PPU=16, Point, Uncompressed)
         var oceanWaveFrames = new Sprite[4];
         var oceanFoamFrames = new Sprite[4];
         for (int i = 0; i < 4; i++)
@@ -114,7 +111,6 @@ public static class BuildSampleScene
             oceanFoamFrames[i] = AssetDatabase.LoadAssetAtPath<Sprite>(fPath);
         }
 
-        // Create AnimatedTile assets (3.5 FPS retro NES wave cadence)
         var oceanAnimTile = CreateOrUpdateAnimatedTile(
             "Assets/Tilemaps/ZonaLitoral/AnimatedTile_OceanoOndas.asset",
             oceanWaveFrames,
@@ -150,13 +146,11 @@ public static class BuildSampleScene
             propTiles[pName] = AssetDatabase.LoadAssetAtPath<Tile>($"Assets/Tilemaps/ZonaLitoral/Tiles/tile_{pName}.asset");
         }
 
-        // 1. GameLoop
         var loopGO = GameObject.Find("GameLoop");
         if (loopGO == null) loopGO = new GameObject("GameLoop");
         var gameLoop = loopGO.GetComponent<GameLoop>();
         if (gameLoop == null) gameLoop = loopGO.AddComponent<GameLoop>();
 
-        // 2. Load Sprites & Tiles
         var walk0 = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Survivor_Walk_0.png");
         var walk1 = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Survivor_Walk_1.png");
         var walk2 = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Survivor_Walk_2.png");
@@ -176,7 +170,6 @@ public static class BuildSampleScene
         var ruleGrama = AssetDatabase.LoadAssetAtPath<TileBase>("Assets/Tilemaps/ZonaLitoral/RuleTiles/RuleTile_VegetacaoCosteira.asset");
         var ruleTrilha = AssetDatabase.LoadAssetAtPath<TileBase>("Assets/Tilemaps/ZonaLitoral/RuleTiles/RuleTile_TrilhaTerra.asset");
 
-        // 3. Player (Proporção 8-bits calibrada: 0.85x, colisor 0.55x0.65, sombra 0.55x)
         var playerGO = GameObject.FindWithTag("Player");
         if (playerGO == null)
         {
@@ -220,7 +213,6 @@ public static class BuildSampleScene
         if (pc == null) pc = playerGO.AddComponent<PlayerController2D>();
         pc.walkSprites = new Sprite[] { walk0, walk1, walk2 };
 
-        // 4. Camera Follow
         var oldVcam = GameObject.Find("CinemachineCamera");
         if (oldVcam != null) Object.DestroyImmediate(oldVcam);
 
@@ -235,7 +227,6 @@ public static class BuildSampleScene
             camFollow.target = playerGO.transform;
         }
 
-        // 5. Build Coastal Zone Grid + CoastalProceduralGenerator
         var oldEnv = GameObject.Find("ZonaLitoranea_Environment");
         if (oldEnv != null) Object.DestroyImmediate(oldEnv);
         var oldGrid = GameObject.Find("ZonaLitoranea_Grid");
@@ -281,7 +272,6 @@ public static class BuildSampleScene
         var propsRoot = new GameObject("Structures_And_Props");
         propsRoot.transform.SetParent(gridGO.transform, false);
 
-        // Wire Procedural Coastal Generator
         var generator = gridGO.AddComponent<CoastalProceduralGenerator>();
         generator.seed = 2026;
         generator.useRandomSeed = false;
@@ -326,7 +316,6 @@ public static class BuildSampleScene
         generator.bulletSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Weapons/spr_bullet_8bit.png");
         generator.muzzleFlashSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Weapons/spr_muzzle_flash_8bit.png");
 
-        // Proporções calibradas dos personagens
         generator.playerScale = 0.85f;
         generator.playerColliderSize = new Vector2(0.55f, 0.65f);
         generator.playerShadowScale = 0.55f;
@@ -349,10 +338,8 @@ public static class BuildSampleScene
         generator.birdieScale = 1.20f;
         generator.birdieColliderRadius = 0.40f;
 
-        // Executar geração procedural inicial para popular a cena
         generator.GenerateMap();
 
-        // 6. Canvas & HUD
         var canvasGO = GameObject.Find("Canvas");
         if (canvasGO == null) canvasGO = new GameObject("Canvas");
         var canvas = canvasGO.GetComponent<Canvas>();

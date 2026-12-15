@@ -1,0 +1,42 @@
+{
+  "input": "Sprites\\Generated\\Props\\raw_sandbag_barricade.jpg",
+  "output": "Assets\\Sprites\\Generated\\Props\\prop_sandbag_barricade.png",
+  "dimensions": {
+    "width": 32,
+    "height": 32
+  },
+  "category": "structure",
+  "recommended_ppu": 32,
+  "opaque_pixels": 339,
+  "transparent_pixels": 685,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#231D23",
+    "#332D33",
+    "#423C42",
+    "#443423",
+    "#543B34",
+    "#65533B",
+    "#715D3E",
+    "#7A6546",
+    "#836D4C",
+    "#8C7951",
+    "#947D5B",
+    "#A18C61",
+    "#AB9666",
+    "#B29C73",
+    "#BCA67A",
+    "#C4AE82"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

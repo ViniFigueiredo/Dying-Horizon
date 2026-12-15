@@ -1,0 +1,40 @@
+{
+  "mode": "tile",
+  "input": "Sprites\\Generated\\Tiles\\raw_asphalt_road_hq.jpg",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\env_asphalt_road_hq.png",
+  "tile_size": 32,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#1C1C1C",
+    "#242524",
+    "#2C2D2D",
+    "#2C2E34",
+    "#303030",
+    "#323335",
+    "#34353A",
+    "#3A3A3A",
+    "#3B3C40",
+    "#414144",
+    "#444449",
+    "#4C4D51",
+    "#53565B",
+    "#5A5E63"
+  ],
+  "seamless_check": {
+    "horizontal_edge_delta": 4.66,
+    "vertical_edge_delta": 6.64,
+    "interior_neighbor_delta": 5.93,
+    "seam_ratio": 0.95,
+    "seamless_score": 100.0,
+    "is_seamless": true
+  },
+  "preview_3x3": "Sprites\\Generated\\Tiles\\preview_asphalt_road_hq_3x3.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

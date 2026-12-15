@@ -1,0 +1,464 @@
+{
+  "mode": "transitions",
+  "layout_type": "wang-corner16",
+  "base_a": "Assets\\Sprites\\Generated\\Tiles\\env_ruins_floor_tile.png",
+  "base_b": "Assets\\Sprites\\Generated\\Tiles\\env_radiation_ground_tile.png",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\ts_ruins_radiation.png",
+  "sheet_dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "tile_size": 16,
+  "tile_count": 16,
+  "layout": {
+    "cols": 4,
+    "rows": 4
+  },
+  "seed": 2026,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#242529",
+    "#262621",
+    "#292A24",
+    "#2D2D33",
+    "#393932",
+    "#414235",
+    "#41444D",
+    "#447C2D",
+    "#44832B",
+    "#454952",
+    "#4B4E57",
+    "#4EAD26",
+    "#565D65",
+    "#64CE2C",
+    "#6D747C",
+    "#949CA4"
+  ],
+  "preview_map": "Sprites\\Generated\\Tiles\\preview_ruins_radiation_map.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "bitmask": 0,
+      "bitmask_binary": "0000",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "A",
+        "SE": "A",
+        "SW": "A"
+      },
+      "name": "ts_ruins_radiation_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 48,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 1,
+      "bitmask": 1,
+      "bitmask_binary": "0001",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "A",
+        "SE": "A",
+        "SW": "A"
+      },
+      "name": "ts_ruins_radiation_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 16,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 16,
+        "y": 48,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 2,
+      "bitmask": 2,
+      "bitmask_binary": "0010",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "B",
+        "SE": "A",
+        "SW": "A"
+      },
+      "name": "ts_ruins_radiation_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 32,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 32,
+        "y": 48,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 3,
+      "bitmask": 3,
+      "bitmask_binary": "0011",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "B",
+        "SE": "A",
+        "SW": "A"
+      },
+      "name": "ts_ruins_radiation_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 48,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 48,
+        "y": 48,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 4,
+      "bitmask": 4,
+      "bitmask_binary": "0100",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "A",
+        "SE": "B",
+        "SW": "A"
+      },
+      "name": "ts_ruins_radiation_4",
+      "col": 0,
+      "row": 1,
+      "pil_rect": {
+        "x": 0,
+        "y": 16,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 32,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 5,
+      "bitmask": 5,
+      "bitmask_binary": "0101",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "A",
+        "SE": "B",
+        "SW": "A"
+      },
+      "name": "ts_ruins_radiation_5",
+      "col": 1,
+      "row": 1,
+      "pil_rect": {
+        "x": 16,
+        "y": 16,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 16,
+        "y": 32,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 6,
+      "bitmask": 6,
+      "bitmask_binary": "0110",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "B",
+        "SE": "B",
+        "SW": "A"
+      },
+      "name": "ts_ruins_radiation_6",
+      "col": 2,
+      "row": 1,
+      "pil_rect": {
+        "x": 32,
+        "y": 16,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 32,
+        "y": 32,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 7,
+      "bitmask": 7,
+      "bitmask_binary": "0111",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "B",
+        "SE": "B",
+        "SW": "A"
+      },
+      "name": "ts_ruins_radiation_7",
+      "col": 3,
+      "row": 1,
+      "pil_rect": {
+        "x": 48,
+        "y": 16,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 48,
+        "y": 32,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 8,
+      "bitmask": 8,
+      "bitmask_binary": "1000",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "A",
+        "SE": "A",
+        "SW": "B"
+      },
+      "name": "ts_ruins_radiation_8",
+      "col": 0,
+      "row": 2,
+      "pil_rect": {
+        "x": 0,
+        "y": 32,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 16,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 9,
+      "bitmask": 9,
+      "bitmask_binary": "1001",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "A",
+        "SE": "A",
+        "SW": "B"
+      },
+      "name": "ts_ruins_radiation_9",
+      "col": 1,
+      "row": 2,
+      "pil_rect": {
+        "x": 16,
+        "y": 32,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 16,
+        "y": 16,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 10,
+      "bitmask": 10,
+      "bitmask_binary": "1010",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "B",
+        "SE": "A",
+        "SW": "B"
+      },
+      "name": "ts_ruins_radiation_10",
+      "col": 2,
+      "row": 2,
+      "pil_rect": {
+        "x": 32,
+        "y": 32,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 32,
+        "y": 16,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 11,
+      "bitmask": 11,
+      "bitmask_binary": "1011",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "B",
+        "SE": "A",
+        "SW": "B"
+      },
+      "name": "ts_ruins_radiation_11",
+      "col": 3,
+      "row": 2,
+      "pil_rect": {
+        "x": 48,
+        "y": 32,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 48,
+        "y": 16,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 12,
+      "bitmask": 12,
+      "bitmask_binary": "1100",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "A",
+        "SE": "B",
+        "SW": "B"
+      },
+      "name": "ts_ruins_radiation_12",
+      "col": 0,
+      "row": 3,
+      "pil_rect": {
+        "x": 0,
+        "y": 48,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 13,
+      "bitmask": 13,
+      "bitmask_binary": "1101",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "A",
+        "SE": "B",
+        "SW": "B"
+      },
+      "name": "ts_ruins_radiation_13",
+      "col": 1,
+      "row": 3,
+      "pil_rect": {
+        "x": 16,
+        "y": 48,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 16,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 14,
+      "bitmask": 14,
+      "bitmask_binary": "1110",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "B",
+        "SE": "B",
+        "SW": "B"
+      },
+      "name": "ts_ruins_radiation_14",
+      "col": 2,
+      "row": 3,
+      "pil_rect": {
+        "x": 32,
+        "y": 48,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 32,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "index": 15,
+      "bitmask": 15,
+      "bitmask_binary": "1111",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "B",
+        "SE": "B",
+        "SW": "B"
+      },
+      "name": "ts_ruins_radiation_15",
+      "col": 3,
+      "row": 3,
+      "pil_rect": {
+        "x": 48,
+        "y": 48,
+        "width": 16,
+        "height": 16
+      },
+      "unity_rect": {
+        "x": 48,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      }
+    }
+  ]
+}

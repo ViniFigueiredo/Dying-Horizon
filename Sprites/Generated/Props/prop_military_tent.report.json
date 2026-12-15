@@ -1,0 +1,46 @@
+{
+  "input": "Sprites\\Generated\\Props\\raw_military_tent.jpg",
+  "output": "Assets\\Sprites\\Generated\\Props\\prop_military_tent.png",
+  "dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "category": "structure",
+  "recommended_ppu": 32,
+  "opaque_pixels": 1362,
+  "transparent_pixels": 2734,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 20,
+  "palette_hex": [
+    "#191319",
+    "#242514",
+    "#292329",
+    "#333A18",
+    "#36291A",
+    "#442B2C",
+    "#444A26",
+    "#4C4234",
+    "#515433",
+    "#5B462B",
+    "#5D613A",
+    "#6D5E49",
+    "#71744B",
+    "#7D613A",
+    "#848559",
+    "#928B74",
+    "#A59D81",
+    "#B4AD91",
+    "#BC3629",
+    "#C5BEA2"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

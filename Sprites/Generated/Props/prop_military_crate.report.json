@@ -1,0 +1,42 @@
+{
+  "input": "Sprites\\Generated\\Props\\raw_military_crate.jpg",
+  "output": "Assets\\Sprites\\Generated\\Props\\prop_military_crate.png",
+  "dimensions": {
+    "width": 32,
+    "height": 32
+  },
+  "category": "structure",
+  "recommended_ppu": 32,
+  "opaque_pixels": 554,
+  "transparent_pixels": 470,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#1B1A1B",
+    "#362D2A",
+    "#3A3E1C",
+    "#4B5322",
+    "#523C29",
+    "#544B42",
+    "#5B622E",
+    "#6A5235",
+    "#71753E",
+    "#83796E",
+    "#91945E",
+    "#AAA293",
+    "#BCB5A9",
+    "#D4AE0C",
+    "#FED902",
+    "#FEE34A"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

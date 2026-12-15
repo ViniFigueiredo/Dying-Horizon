@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11755b7e370a82a4d906fa76c8d7b7d6, type: 3}
+  m_Name: DefaultClientConfig
+  m_EditorClassIdentifier: DyingHorizon.Client::DyingHorizon.Client.ClientConfig
+  serverUrl: ws://127.0.0.1:8080/ws
+  playerName: Survivor
+  autoConnectOnStart: 1
+  interpolationDelay: 0.1
+  inputSendRateHz: 20
+  pingIntervalSeconds: 2
+  autoReconnect: 1
+  reconnectDelaySeconds: 2.5
+  maxReconnectAttempts: 10
+  chunkWindowRadius: 2

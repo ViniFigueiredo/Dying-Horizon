@@ -1,0 +1,214 @@
+{
+  "output": "Assets\\Sprites\\Generated\\Characters\\spr_survivor_hatchet_up.png",
+  "sheet_dimensions": {
+    "width": 512,
+    "height": 64
+  },
+  "frame_dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "frame_count": 8,
+  "layout": {
+    "cols": 8,
+    "rows": 1
+  },
+  "fps": 10.0,
+  "anchor": "bottom-center",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.0
+  },
+  "category": "character",
+  "recommended_ppu": 64,
+  "unique_colors": 20,
+  "palette_hex": [
+    "#060006",
+    "#2E2E30",
+    "#3A1E14",
+    "#444246",
+    "#593326",
+    "#5C5A34",
+    "#5C5C5B",
+    "#727378",
+    "#757344",
+    "#7D462C",
+    "#949262",
+    "#969A9B",
+    "#AA6D48",
+    "#C4C1BC",
+    "#CA8C6C",
+    "#D6868C",
+    "#EDE4E4",
+    "#F2AE82",
+    "#FBCFB3",
+    "#FDA2AA"
+  ],
+  "preview_gif": null,
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 64,
+    "pivot": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "spr_survivor_hatchet_up_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 1,
+      "name": "spr_survivor_hatchet_up_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 2,
+      "name": "spr_survivor_hatchet_up_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 3,
+      "name": "spr_survivor_hatchet_up_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 4,
+      "name": "spr_survivor_hatchet_up_4",
+      "col": 4,
+      "row": 0,
+      "pil_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 5,
+      "name": "spr_survivor_hatchet_up_5",
+      "col": 5,
+      "row": 0,
+      "pil_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 6,
+      "name": "spr_survivor_hatchet_up_6",
+      "col": 6,
+      "row": 0,
+      "pil_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 7,
+      "name": "spr_survivor_hatchet_up_7",
+      "col": 7,
+      "row": 0,
+      "pil_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    }
+  ]
+}

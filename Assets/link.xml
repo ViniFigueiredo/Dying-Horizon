@@ -1,0 +1,27 @@
+<!--
+  Minimal IL2CPP / Managed Stripping Level = High preservation rules for Dying Horizon WebGL PWA.
+  Preserves serialized scene components, URP 2D renderer assets, and 2D Tilemap Extras tiles
+  while keeping unused 3D/XR/Terrain/Video/Physics3D subsystems aggressively stripped.
+-->
+<linker>
+  <!-- Preserve serialized client components, ScriptableObject config, and WebGL JS interop bridge -->
+  <assembly fullname="DyingHorizon.Client" preserve="all" />
+
+  <!-- Preserve AnimatedTile / RuleTile serialized fields used by ClientChunkRenderer Tilemaps -->
+  <assembly fullname="Unity.2D.Tilemap.Extras">
+    <type fullname="UnityEngine.Tilemaps.AnimatedTile" preserve="all" />
+    <type fullname="UnityEngine.RuleTile" preserve="all" />
+    <type fullname="UnityEngine.RuleTile/TilingRule" preserve="all" />
+  </assembly>
+
+  <!-- Preserve URP 2D pipeline & camera data assets referenced by QualitySettings/UniversalRP.asset -->
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime">
+    <type fullname="UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset" preserve="all" />
+    <type fullname="UnityEngine.Rendering.Universal.UniversalAdditionalCameraData" preserve="all" />
+    <type fullname="UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.RenderPipelines.Universal.2D.Runtime">
+    <type fullname="UnityEngine.Rendering.Universal.Renderer2DData" preserve="all" />
+    <type fullname="UnityEngine.Rendering.Universal.Light2D" preserve="all" />
+  </assembly>
+</linker>

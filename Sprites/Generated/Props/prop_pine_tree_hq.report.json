@@ -1,0 +1,42 @@
+{
+  "input": "Sprites\\Generated\\Props\\raw_pine_tree_hq.jpg",
+  "output": "Assets\\Sprites\\Generated\\Props\\prop_pine_tree_hq.png",
+  "dimensions": {
+    "width": 48,
+    "height": 48
+  },
+  "category": "tree",
+  "recommended_ppu": 24,
+  "opaque_pixels": 678,
+  "transparent_pixels": 1626,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#1A212C",
+    "#1B2A31",
+    "#23353B",
+    "#242635",
+    "#27423B",
+    "#2B1C1E",
+    "#2D4C42",
+    "#352525",
+    "#395235",
+    "#422E2B",
+    "#43613E",
+    "#4B352D",
+    "#516944",
+    "#5A3E2E",
+    "#5C734C",
+    "#644431"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 24
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "output": "Assets\\Sprites\\Generated\\Characters\\spr_survivor_shotgun_down_right.png",
+  "sheet_dimensions": {
+    "width": 512,
+    "height": 64
+  },
+  "frame_dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "frame_count": 8,
+  "layout": {
+    "cols": 8,
+    "rows": 1
+  },
+  "fps": 10.0,
+  "anchor": "bottom-center",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.0
+  },
+  "category": "character",
+  "recommended_ppu": 64,
+  "unique_colors": 20,
+  "palette_hex": [
+    "#060006",
+    "#272731",
+    "#341602",
+    "#462B1B",
+    "#464B62",
+    "#4C4D2C",
+    "#621319",
+    "#636245",
+    "#64636C",
+    "#7A7A82",
+    "#7D7D52",
+    "#804632",
+    "#92959C",
+    "#966144",
+    "#B38268",
+    "#BD5A3B",
+    "#E37C51",
+    "#F5A574",
+    "#FCCA9C",
+    "#FFE6CA"
+  ],
+  "preview_gif": "Sprites\\Generated\\Characters\\spr_survivor_shotgun_down_right_preview.gif",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 64,
+    "pivot": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "spr_survivor_shotgun_down_right_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 1,
+      "name": "spr_survivor_shotgun_down_right_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 2,
+      "name": "spr_survivor_shotgun_down_right_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 3,
+      "name": "spr_survivor_shotgun_down_right_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 4,
+      "name": "spr_survivor_shotgun_down_right_4",
+      "col": 4,
+      "row": 0,
+      "pil_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 5,
+      "name": "spr_survivor_shotgun_down_right_5",
+      "col": 5,
+      "row": 0,
+      "pil_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 6,
+      "name": "spr_survivor_shotgun_down_right_6",
+      "col": 6,
+      "row": 0,
+      "pil_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 7,
+      "name": "spr_survivor_shotgun_down_right_7",
+      "col": 7,
+      "row": 0,
+      "pil_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    }
+  ]
+}

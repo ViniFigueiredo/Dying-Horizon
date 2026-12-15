@@ -1,0 +1,48 @@
+{
+  "input": "Sprites\\Generated\\Props\\raw_abandoned_house.jpg",
+  "output": "Assets\\Sprites\\Generated\\Props\\prop_abandoned_house.png",
+  "dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "category": "structure",
+  "recommended_ppu": 32,
+  "opaque_pixels": 2741,
+  "transparent_pixels": 1355,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 22,
+  "palette_hex": [
+    "#060006",
+    "#1B1513",
+    "#212425",
+    "#2E3236",
+    "#36231C",
+    "#3B3C43",
+    "#444D4D",
+    "#45422A",
+    "#4B2E23",
+    "#545434",
+    "#5B6263",
+    "#625A4D",
+    "#65663D",
+    "#6B4133",
+    "#737571",
+    "#755342",
+    "#756453",
+    "#848276",
+    "#8C765B",
+    "#8D5B47",
+    "#A4755C",
+    "#A58D72"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

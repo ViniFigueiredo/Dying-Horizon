@@ -1,0 +1,95 @@
+# =============================================================================
+# Dying Horizon — Docker & Cloud Build Context Ignore Rules
+# =============================================================================
+# Build context is the repository root (`.`) because
+# `Server/DyingHorizon.Shared/DyingHorizon.Shared.csproj` compiles shared C#
+# sources from `Packages/com.dyinghorizon.shared/Runtime/**/*.cs`.
+#
+# Keep `Packages/com.dyinghorizon.shared/` and `Server/` while excluding Unity
+# editor caches, art assets, documentation, tests, and secrets so local Docker
+# and GCP Cloud Build uploads stay minimal and fast.
+# =============================================================================
+
+# Unity generated & editor cache directories
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+# Exclude raw Unity Build outputs while allowing staged PWA release artifacts if present
+[Bb]uild/*
+!Build/WebGL-Release/
+!Build/WebGL-Release/**
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emory[Cc]aptures/
+[Rr]ecordings/
+
+# Non-server workspace directories (Unity client, art, docs, IDE, Git)
+Assets/
+Concept_Art_e_Mapas/
+Sprites/
+Documentacao/
+ProjectSettings/
+Deploy/
+.agents/
+.git/
+.github/
+.vs/
+.vscode/
+.idea/
+
+# Root Unity-generated project/solution files & UPM manifests not needed by server
+/*.csproj
+/*.sln
+/*.slnx
+/*.unityproj
+.vsconfig
+AGENTS.md
+docker-compose.yml
+Packages/manifest.json
+Packages/packages-lock.json
+
+# Server build artifacts, test suites, and local runner scripts
+Server/**/bin/
+Server/**/obj/
+Server/DyingHorizon.Shared.Tests/
+Server/DyingHorizon.Server.Tests/
+Server/DyingHorizon.Server.sln
+Server/run-local.ps1
+Server/run-local.sh
+
+# Unity metadata, editor/OS temporary files
+**/*.meta
+**/*.suo
+**/*.tmp
+**/*.user
+**/*.userprefs
+**/*.pidb
+**/*.booproj
+**/*.svd
+**/*.pdb
+**/*.opendb
+**/*.VC.db
+.DS_Store
+Thumbs.db
+
+# Environment files & secrets (never enter build context or image layers)
+.env
+.env.*
+*.env
+*secret*
+*secrets*
+*apikey*
+*api_key*
+*api-key*
+*token*
+*credentials*
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+service-account*.json
+client_secret*.json
+mcp*.json

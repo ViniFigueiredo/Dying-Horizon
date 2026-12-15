@@ -1,0 +1,7 @@
+{
+  "name": "com.dyinghorizon.shared",
+  "version": "1.0.0",
+  "displayName": "Dying Horizon Shared ECS & WorldGen",
+  "description": "Engine-independent pure-C# sparse-set ECS, deterministic procedural world generator, gameplay systems, and binary network protocol shared between the .NET 8 Dedicated Server and Unity 6 Client.",
+  "unity": "6000.0"
+}

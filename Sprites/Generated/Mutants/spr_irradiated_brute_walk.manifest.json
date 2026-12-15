@@ -1,0 +1,134 @@
+{
+  "output": "Assets\\Sprites\\Generated\\Mutants\\spr_irradiated_brute_walk.png",
+  "sheet_dimensions": {
+    "width": 256,
+    "height": 64
+  },
+  "frame_dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "frame_count": 4,
+  "layout": {
+    "cols": 4,
+    "rows": 1
+  },
+  "fps": 8.0,
+  "anchor": "bottom-center",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.0
+  },
+  "category": "enemy",
+  "recommended_ppu": 64,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#060006",
+    "#2C5515",
+    "#391B2C",
+    "#4D473B",
+    "#527A42",
+    "#5B7414",
+    "#67B51A",
+    "#7A4456",
+    "#8A7D5D",
+    "#8AD92A",
+    "#91C354",
+    "#9AAB84",
+    "#ADEC3E",
+    "#C3CA94",
+    "#CEFA6A",
+    "#EBFF9A"
+  ],
+  "preview_gif": "Sprites\\Generated\\Mutants\\preview_irradiated_brute_walk.gif",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 64,
+    "pivot": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "spr_irradiated_brute_walk_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Mutants\\Frames\\spr_irradiated_brute_walk_0.png"
+    },
+    {
+      "index": 1,
+      "name": "spr_irradiated_brute_walk_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Mutants\\Frames\\spr_irradiated_brute_walk_1.png"
+    },
+    {
+      "index": 2,
+      "name": "spr_irradiated_brute_walk_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Mutants\\Frames\\spr_irradiated_brute_walk_2.png"
+    },
+    {
+      "index": 3,
+      "name": "spr_irradiated_brute_walk_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": "Sprites\\Generated\\Mutants\\Frames\\spr_irradiated_brute_walk_3.png"
+    }
+  ]
+}

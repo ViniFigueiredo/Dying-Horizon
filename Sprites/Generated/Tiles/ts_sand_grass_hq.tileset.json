@@ -1,0 +1,474 @@
+{
+  "mode": "transitions",
+  "layout_type": "wang-corner16",
+  "base_a": "Assets\\Sprites\\Generated\\Tiles\\env_sand_coastal_hq.png",
+  "base_b": "Assets\\Sprites\\Generated\\Tiles\\env_grass_dayz_a.png",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\ts_sand_grass_hq.png",
+  "sheet_dimensions": {
+    "width": 128,
+    "height": 128
+  },
+  "tile_size": 32,
+  "tile_count": 16,
+  "layout": {
+    "cols": 4,
+    "rows": 4
+  },
+  "seed": 2026,
+  "unique_colors": 26,
+  "palette_hex": [
+    "#3A281E",
+    "#3B3D26",
+    "#46492E",
+    "#4B3427",
+    "#544532",
+    "#545535",
+    "#62533E",
+    "#655948",
+    "#655D3B",
+    "#6A6A3B",
+    "#6A7544",
+    "#6B5D33",
+    "#726554",
+    "#796D3A",
+    "#7A7A4C",
+    "#827446",
+    "#84723D",
+    "#8C7C44",
+    "#8D795A",
+    "#92834C",
+    "#9C8B4E",
+    "#9D8560",
+    "#AA936C",
+    "#B39D78",
+    "#C6B08B",
+    "#D5C1A1"
+  ],
+  "preview_map": "Sprites\\Generated\\Tiles\\preview_sand_grass_hq_map.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "bitmask": 0,
+      "bitmask_binary": "0000",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "A",
+        "SE": "A",
+        "SW": "A"
+      },
+      "name": "ts_sand_grass_hq_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 96,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 1,
+      "bitmask": 1,
+      "bitmask_binary": "0001",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "A",
+        "SE": "A",
+        "SW": "A"
+      },
+      "name": "ts_sand_grass_hq_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 32,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 32,
+        "y": 96,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 2,
+      "bitmask": 2,
+      "bitmask_binary": "0010",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "B",
+        "SE": "A",
+        "SW": "A"
+      },
+      "name": "ts_sand_grass_hq_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 96,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 3,
+      "bitmask": 3,
+      "bitmask_binary": "0011",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "B",
+        "SE": "A",
+        "SW": "A"
+      },
+      "name": "ts_sand_grass_hq_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 96,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 96,
+        "y": 96,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 4,
+      "bitmask": 4,
+      "bitmask_binary": "0100",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "A",
+        "SE": "B",
+        "SW": "A"
+      },
+      "name": "ts_sand_grass_hq_4",
+      "col": 0,
+      "row": 1,
+      "pil_rect": {
+        "x": 0,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 64,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 5,
+      "bitmask": 5,
+      "bitmask_binary": "0101",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "A",
+        "SE": "B",
+        "SW": "A"
+      },
+      "name": "ts_sand_grass_hq_5",
+      "col": 1,
+      "row": 1,
+      "pil_rect": {
+        "x": 32,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 32,
+        "y": 64,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 6,
+      "bitmask": 6,
+      "bitmask_binary": "0110",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "B",
+        "SE": "B",
+        "SW": "A"
+      },
+      "name": "ts_sand_grass_hq_6",
+      "col": 2,
+      "row": 1,
+      "pil_rect": {
+        "x": 64,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 64,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 7,
+      "bitmask": 7,
+      "bitmask_binary": "0111",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "B",
+        "SE": "B",
+        "SW": "A"
+      },
+      "name": "ts_sand_grass_hq_7",
+      "col": 3,
+      "row": 1,
+      "pil_rect": {
+        "x": 96,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 96,
+        "y": 64,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 8,
+      "bitmask": 8,
+      "bitmask_binary": "1000",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "A",
+        "SE": "A",
+        "SW": "B"
+      },
+      "name": "ts_sand_grass_hq_8",
+      "col": 0,
+      "row": 2,
+      "pil_rect": {
+        "x": 0,
+        "y": 64,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 9,
+      "bitmask": 9,
+      "bitmask_binary": "1001",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "A",
+        "SE": "A",
+        "SW": "B"
+      },
+      "name": "ts_sand_grass_hq_9",
+      "col": 1,
+      "row": 2,
+      "pil_rect": {
+        "x": 32,
+        "y": 64,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 32,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 10,
+      "bitmask": 10,
+      "bitmask_binary": "1010",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "B",
+        "SE": "A",
+        "SW": "B"
+      },
+      "name": "ts_sand_grass_hq_10",
+      "col": 2,
+      "row": 2,
+      "pil_rect": {
+        "x": 64,
+        "y": 64,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 11,
+      "bitmask": 11,
+      "bitmask_binary": "1011",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "B",
+        "SE": "A",
+        "SW": "B"
+      },
+      "name": "ts_sand_grass_hq_11",
+      "col": 3,
+      "row": 2,
+      "pil_rect": {
+        "x": 96,
+        "y": 64,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 96,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 12,
+      "bitmask": 12,
+      "bitmask_binary": "1100",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "A",
+        "SE": "B",
+        "SW": "B"
+      },
+      "name": "ts_sand_grass_hq_12",
+      "col": 0,
+      "row": 3,
+      "pil_rect": {
+        "x": 0,
+        "y": 96,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 13,
+      "bitmask": 13,
+      "bitmask_binary": "1101",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "A",
+        "SE": "B",
+        "SW": "B"
+      },
+      "name": "ts_sand_grass_hq_13",
+      "col": 1,
+      "row": 3,
+      "pil_rect": {
+        "x": 32,
+        "y": 96,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 32,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 14,
+      "bitmask": 14,
+      "bitmask_binary": "1110",
+      "wang_corners": {
+        "NW": "A",
+        "NE": "B",
+        "SE": "B",
+        "SW": "B"
+      },
+      "name": "ts_sand_grass_hq_14",
+      "col": 2,
+      "row": 3,
+      "pil_rect": {
+        "x": 64,
+        "y": 96,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "index": 15,
+      "bitmask": 15,
+      "bitmask_binary": "1111",
+      "wang_corners": {
+        "NW": "B",
+        "NE": "B",
+        "SE": "B",
+        "SW": "B"
+      },
+      "name": "ts_sand_grass_hq_15",
+      "col": 3,
+      "row": 3,
+      "pil_rect": {
+        "x": 96,
+        "y": 96,
+        "width": 32,
+        "height": 32
+      },
+      "unity_rect": {
+        "x": 96,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      }
+    }
+  ]
+}

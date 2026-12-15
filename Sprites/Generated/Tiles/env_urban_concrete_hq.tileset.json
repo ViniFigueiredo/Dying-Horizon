@@ -1,0 +1,40 @@
+{
+  "mode": "tile",
+  "input": "Sprites\\Generated\\Tiles\\raw_urban_concrete_hq.jpg",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\env_urban_concrete_hq.png",
+  "tile_size": 32,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#43443D",
+    "#514D4C",
+    "#585B3B",
+    "#5B5E4C",
+    "#5C5C5A",
+    "#62653E",
+    "#6A6E46",
+    "#6C6B66",
+    "#756B59",
+    "#7A7975",
+    "#7A7E5A",
+    "#8A8984",
+    "#93938D",
+    "#A4A39F"
+  ],
+  "seamless_check": {
+    "horizontal_edge_delta": 27.62,
+    "vertical_edge_delta": 33.18,
+    "interior_neighbor_delta": 29.06,
+    "seam_ratio": 1.05,
+    "seamless_score": 98.4,
+    "is_seamless": true
+  },
+  "preview_3x3": "Sprites\\Generated\\Tiles\\preview_urban_concrete_hq_3x3.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 32
+  }
+}

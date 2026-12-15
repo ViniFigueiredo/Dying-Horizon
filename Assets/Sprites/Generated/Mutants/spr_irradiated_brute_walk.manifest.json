@@ -1,0 +1,212 @@
+{
+  "output": "Assets\\Sprites\\Generated\\Mutants\\spr_irradiated_brute_walk.png",
+  "sheet_dimensions": {
+    "width": 512,
+    "height": 64
+  },
+  "frame_dimensions": {
+    "width": 64,
+    "height": 64
+  },
+  "frame_count": 8,
+  "layout": {
+    "cols": 8,
+    "rows": 1
+  },
+  "fps": 8.0,
+  "anchor": "bottom-center",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.0
+  },
+  "category": "enemy",
+  "recommended_ppu": 64,
+  "unique_colors": 18,
+  "palette_hex": [
+    "#060006",
+    "#2C321B",
+    "#316E2B",
+    "#513A4C",
+    "#556054",
+    "#567F3C",
+    "#5AA624",
+    "#6B7C63",
+    "#79B455",
+    "#7BC22A",
+    "#89966B",
+    "#97C95A",
+    "#9AE33E",
+    "#9BA58C",
+    "#B1D572",
+    "#BDCC99",
+    "#CCED48",
+    "#ECFD76"
+  ],
+  "preview_gif": "Sprites\\Generated\\Mutants\\preview_irradiated_brute_8f.gif",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Multiple",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 64,
+    "pivot": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "spr_irradiated_brute_walk_0",
+      "col": 0,
+      "row": 0,
+      "pil_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 1,
+      "name": "spr_irradiated_brute_walk_1",
+      "col": 1,
+      "row": 0,
+      "pil_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 2,
+      "name": "spr_irradiated_brute_walk_2",
+      "col": 2,
+      "row": 0,
+      "pil_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 3,
+      "name": "spr_irradiated_brute_walk_3",
+      "col": 3,
+      "row": 0,
+      "pil_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 4,
+      "name": "spr_irradiated_brute_walk_4",
+      "col": 4,
+      "row": 0,
+      "pil_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 256,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 5,
+      "name": "spr_irradiated_brute_walk_5",
+      "col": 5,
+      "row": 0,
+      "pil_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 320,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 6,
+      "name": "spr_irradiated_brute_walk_6",
+      "col": 6,
+      "row": 0,
+      "pil_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 384,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    },
+    {
+      "index": 7,
+      "name": "spr_irradiated_brute_walk_7",
+      "col": 7,
+      "row": 0,
+      "pil_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "unity_rect": {
+        "x": 448,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "exported_file": null
+    }
+  ]
+}

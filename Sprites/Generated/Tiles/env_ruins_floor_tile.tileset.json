@@ -1,0 +1,34 @@
+{
+  "mode": "tile",
+  "input": "Sprites\\Generated\\Tiles\\raw_ruins_floor.jpg",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\env_ruins_floor_tile.png",
+  "tile_size": 16,
+  "unique_colors": 8,
+  "palette_hex": [
+    "#242529",
+    "#2D2D33",
+    "#41444D",
+    "#454952",
+    "#4B4E57",
+    "#565D65",
+    "#6D747C",
+    "#949CA4"
+  ],
+  "seamless_check": {
+    "horizontal_edge_delta": 11.49,
+    "vertical_edge_delta": 34.15,
+    "interior_neighbor_delta": 32.01,
+    "seam_ratio": 0.71,
+    "seamless_score": 100.0,
+    "is_seamless": true
+  },
+  "preview_3x3": "Sprites\\Generated\\Tiles\\preview_ruins_floor_3x3.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}

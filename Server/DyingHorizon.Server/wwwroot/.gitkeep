@@ -1,0 +1,2 @@
+# Keeps wwwroot/ in Git so Docker COPY succeeds even before Unity WebGL PWA is staged.
+# Run Deploy/gcp/prepare-pwa-release.ps1 -CopyToServerWwwroot (or .sh --copy-to-wwwroot) to populate.

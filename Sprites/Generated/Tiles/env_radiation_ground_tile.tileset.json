@@ -1,0 +1,36 @@
+{
+  "mode": "tile",
+  "input": "Sprites\\Generated\\Tiles\\raw_radiation_ground.jpg",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\env_radiation_ground_tile.png",
+  "tile_size": 16,
+  "unique_colors": 10,
+  "palette_hex": [
+    "#262621",
+    "#292A24",
+    "#393932",
+    "#3C3B36",
+    "#414235",
+    "#447C2D",
+    "#44832B",
+    "#4BAB26",
+    "#4EAD26",
+    "#64CE2C"
+  ],
+  "seamless_check": {
+    "horizontal_edge_delta": 6.3,
+    "vertical_edge_delta": 10.29,
+    "interior_neighbor_delta": 19.71,
+    "seam_ratio": 0.42,
+    "seamless_score": 100.0,
+    "is_seamless": true
+  },
+  "preview_3x3": "Sprites\\Generated\\Tiles\\preview_radiation_ground_3x3.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}

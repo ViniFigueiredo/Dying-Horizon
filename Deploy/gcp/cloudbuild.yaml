@@ -1,0 +1,82 @@
+# =============================================================================
+# Dying Horizon — Google Cloud Build -> Artifact Registry -> Cloud Run Pipeline
+# =============================================================================
+# Run manually from repository root:
+#   gcloud builds submit --config=Deploy/gcp/cloudbuild.yaml --ignore-file=.dockerignore .
+#
+# Or invoke the helper scripts:
+#   Windows: .\Deploy\gcp\deploy-cloudrun.ps1 -ProjectId <YOUR_GCP_PROJECT>
+#   Linux:   ./Deploy/gcp/deploy-cloudrun.sh --project <YOUR_GCP_PROJECT>
+# =============================================================================
+
+substitutions:
+  _REGION: "us-central1"
+  _SERVICE: "dying-horizon-server"
+  _REPO: "dying-horizon"
+  _WORLD_SEED: "2026"
+  _CHUNKS_X: "16"
+  _CHUNKS_Y: "16"
+  _MAX_PLAYERS: "100"
+  _TICK_RATE: "20"
+  _AOI_RADIUS: "28"
+  _PVP_ENABLED: "false"
+  _PWA_ROOT: "wwwroot"
+  _ALLOWED_ORIGINS: "*"
+
+steps:
+  # 1. Build multi-stage .NET 8 server container from repository root context
+  - id: "build-image"
+    name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-f"
+      - "Server/Dockerfile"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:latest"
+      - "."
+
+  # 2. Push both immutable build tag and latest tag to Artifact Registry before deploy
+  - id: "push-image-build-id"
+    name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID"
+
+  - id: "push-image-latest"
+    name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:latest"
+
+  # 3. Deploy single-world authoritative multiplayer server to Cloud Run
+  #    - min-instances=1 & max-instances=1 keep ALL players in one persistent world
+  #    - no-cpu-throttling keeps the 20 Hz ECS loop running continuously
+  #    - timeout=3600 enables 60-minute WebSocket sessions over native TLS (wss://)
+  - id: "deploy-cloud-run"
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "${_SERVICE}"
+      - "--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID"
+      - "--region=${_REGION}"
+      - "--platform=managed"
+      - "--min-instances=1"
+      - "--max-instances=1"
+      - "--no-cpu-throttling"
+      - "--timeout=3600"
+      - "--cpu=2"
+      - "--memory=1Gi"
+      - "--port=8080"
+      - "--allow-unauthenticated"
+      - "--set-env-vars=DH_WORLD_SEED=${_WORLD_SEED},DH_CHUNKS_X=${_CHUNKS_X},DH_CHUNKS_Y=${_CHUNKS_Y},DH_MAX_PLAYERS=${_MAX_PLAYERS},DH_TICK_RATE=${_TICK_RATE},DH_AOI_RADIUS=${_AOI_RADIUS},DH_PVP_ENABLED=${_PVP_ENABLED},DH_PWA_ROOT=${_PWA_ROOT},DH_ALLOWED_ORIGINS=${_ALLOWED_ORIGINS}"
+
+images:
+  - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID"
+  - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:latest"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

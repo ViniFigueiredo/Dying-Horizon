@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1520">
+  <meta name="description" content="Dying Horizon — 8-bit post-apocalyptic coastal survival horror multiplayer roguelike.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="{{{ PRODUCT_NAME }}}">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="pwa.css">
+</head>
+<body>
+  <div id="dh-app">
+    <canvas id="unity-canvas" tabindex="-1" aria-label="{{{ PRODUCT_NAME }}} Game Canvas"></canvas>
+
+    <!-- 8-Bit Retro Loading Screen -->
+    <div id="dh-loader" role="status" aria-live="polite">
+      <div class="dh-loader-card">
+        <img class="dh-loader-icon" src="icons/icon-192.png" alt="Dying Horizon" width="72" height="72">
+        <h1 class="dh-title">DYING HORIZON</h1>
+        <p class="dh-subtitle">DAYZ SURVIVAL // MULTIPLAYER 8-BIT</p>
+        <div class="dh-progress-track">
+          <div id="dh-progress-fill" class="dh-progress-fill"></div>
+        </div>
+        <div class="dh-progress-meta">
+          <span id="dh-load-status">Initializing...</span>
+          <span id="dh-load-pct">0%</span>
+        </div>
+        <button id="dh-retry-btn" class="dh-btn dh-hidden" type="button">RETRY</button>
+      </div>
+    </div>
+
+    <!-- Adaptive Mobile Dual-Stick Touch Overlay (Touch Devices / ?mobile=1 Only) -->
+    <div id="dh-mobile-controls" class="dh-hidden" aria-hidden="true">
+      <div id="dh-rotate-banner" class="dh-banner dh-hidden">
+        <span>Rotate for wider view</span>
+        <button id="dh-rotate-dismiss" class="dh-pill-btn" type="button" aria-label="Dismiss">✕</button>
+      </div>
+
+      <!-- Weapon Pills Bottom-Center -->
+      <div id="dh-weapon-bar" role="group" aria-label="Weapons">
+        <button class="dh-wpn-pill dh-wpn-axe" data-slot="-1" type="button">AXE</button>
+        <button class="dh-wpn-pill is-active" data-slot="0" type="button">1</button>
+        <button class="dh-wpn-pill" data-slot="1" type="button">2</button>
+        <button class="dh-wpn-pill" data-slot="2" type="button">3</button>
+        <button class="dh-wpn-pill" data-slot="3" type="button">4</button>
+      </div>
+
+      <!-- Prominent Respawn CTA when Dead -->
+      <button id="dh-btn-respawn" class="dh-respawn-btn dh-hidden" type="button">RESPAWN</button>
+
+      <!-- Left Sprint Toggle + Virtual Move Joystick -->
+      <div class="dh-left-cluster">
+        <div class="dh-left-row">
+          <button id="dh-btn-stealth" class="dh-act-btn" type="button">SNK</button>
+          <button id="dh-btn-sprint" class="dh-act-btn" type="button">RUN</button>
+          <button id="dh-btn-bnd" class="dh-act-btn dh-bnd-btn" type="button">BND</button>
+        </div>
+        <div id="dh-stick-move" class="dh-stick-zone dh-stick-left">
+          <div class="dh-stick-base">
+            <div class="dh-stick-knob"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Action Buttons + Virtual Aim/Shoot Stick -->
+      <div class="dh-right-cluster">
+        <div class="dh-action-row">
+          <button id="dh-btn-rld" class="dh-act-btn" type="button">RLD</button>
+          <button id="dh-btn-use" class="dh-act-btn" type="button">USE</button>
+          <button id="dh-btn-fire" class="dh-act-btn dh-fire-btn" type="button">FIRE</button>
+        </div>
+        <div id="dh-stick-aim" class="dh-stick-zone dh-stick-right">
+          <div class="dh-stick-base dh-aim-base">
+            <div class="dh-stick-knob dh-aim-knob"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PWA Install Banner (Android/Desktop beforeinstallprompt + iOS Safari guide) -->
+    <div id="dh-install-bar" class="dh-toast dh-hidden">
+      <span id="dh-install-msg">Install Dying Horizon App</span>
+      <div class="dh-toast-actions">
+        <button id="dh-install-btn" class="dh-pill-btn dh-accent" type="button">INSTALL</button>
+        <button id="dh-install-close" class="dh-pill-btn" type="button" aria-label="Dismiss">✕</button>
+      </div>
+    </div>
+
+    <!-- Service Worker Update Toast -->
+    <div id="dh-update-toast" class="dh-toast dh-hidden" role="alert">
+      <span>New version ready</span>
+      <button id="dh-update-reload" class="dh-pill-btn dh-accent" type="button">RELOAD</button>
+    </div>
+  </div>
+
+  <script>
+    window.DH_UNITY_CONFIG = {
+      loaderUrl: "Build/{{{ LOADER_FILENAME }}}",
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "{{{ COMPANY_NAME }}}",
+      productName: "{{{ PRODUCT_NAME }}}",
+      productVersion: "{{{ PRODUCT_VERSION }}}",
+      autoSyncPersistentDataPath: true
+    };
+  </script>
+  <script src="config.js"></script>
+  <script src="pwa.js" defer></script>
+</body>
+</html>

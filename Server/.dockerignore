@@ -1,0 +1,46 @@
+# =============================================================================
+# Dying Horizon — Server Docker Ignore Reference
+# =============================================================================
+# NOTE: `Server/Dockerfile` MUST be built with the repository root as the build
+# context (`docker build -f Server/Dockerfile .`) because
+# `Server/DyingHorizon.Shared/DyingHorizon.Shared.csproj` compiles
+# `Packages/com.dyinghorizon.shared/Runtime/**/*.cs`.
+#
+# Docker CLI and GCP Cloud Build read the root `.dockerignore` automatically.
+# This file mirrors the server-scoped exclusions for reference.
+# =============================================================================
+
+**/bin/
+**/obj/
+DyingHorizon.Shared.Tests/
+DyingHorizon.Server.Tests/
+DyingHorizon.Server.sln
+run-local.ps1
+run-local.sh
+
+**/*.meta
+**/*.suo
+**/*.tmp
+**/*.user
+**/*.userprefs
+**/*.pdb
+.DS_Store
+Thumbs.db
+
+.env
+.env.*
+*.env
+*secret*
+*secrets*
+*apikey*
+*api_key*
+*api-key*
+*token*
+*credentials*
+*.key
+*.pem
+*.p12
+*.pfx
+service-account*.json
+client_secret*.json
+mcp*.json

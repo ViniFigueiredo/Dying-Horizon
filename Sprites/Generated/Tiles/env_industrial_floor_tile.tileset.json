@@ -1,0 +1,36 @@
+{
+  "mode": "tile",
+  "input": "Sprites\\Generated\\Tiles\\raw_industrial_floor.jpg",
+  "output": "Assets\\Sprites\\Generated\\Tiles\\env_industrial_floor_tile.png",
+  "tile_size": 16,
+  "unique_colors": 10,
+  "palette_hex": [
+    "#121115",
+    "#323339",
+    "#4E565D",
+    "#565D64",
+    "#5A3523",
+    "#653921",
+    "#73462C",
+    "#747D84",
+    "#7E4722",
+    "#9A5628"
+  ],
+  "seamless_check": {
+    "horizontal_edge_delta": 10.91,
+    "vertical_edge_delta": 17.94,
+    "interior_neighbor_delta": 47.04,
+    "seam_ratio": 0.31,
+    "seamless_score": 100.0,
+    "is_seamless": true
+  },
+  "preview_3x3": "Sprites\\Generated\\Tiles\\preview_industrial_floor_3x3.png",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}
