@@ -1,0 +1,42 @@
+{
+  "input": "C:\\Users\\alexa\\.gemini\\antigravity\\brain\\b98c136c-3085-49c3-a3e7-9eba7079aad2\\tactical_ui_panel_9slice_1797355858325.jpg",
+  "output": "Assets\\Sprites\\Generated\\UI\\ui_panel_frame.png",
+  "dimensions": {
+    "width": 48,
+    "height": 48
+  },
+  "category": "prop",
+  "recommended_ppu": 16,
+  "opaque_pixels": 2304,
+  "transparent_pixels": 0,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#0F1815",
+    "#191D1B",
+    "#22231E",
+    "#2A2C25",
+    "#33342E",
+    "#3A3B35",
+    "#444235",
+    "#4A463D",
+    "#534D43",
+    "#53524D",
+    "#544333",
+    "#555A54",
+    "#5A5A46",
+    "#61644E",
+    "#81846D",
+    "#898C76"
+  ],
+  "detected_bg_color": null,
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}

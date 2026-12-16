@@ -45,39 +45,39 @@ namespace DyingHorizon.Shared.Components
             switch (kind)
             {
                 case MutantKind.Runner:
-                    maxHp = 45f;
+                    maxHp = 35f;
                     colliderRadius = 0.40f;
-                    moveSpeed = 3.55f;
-                    detectionRadius = 13.0f;
-                    attackDamage = 10f;
+                    moveSpeed = 1.85f;
+                    detectionRadius = 10.0f;
+                    attackDamage = 6f;
                     radiationDamage = 0f;
                     break;
 
                 case MutantKind.MilitaryZombie:
-                    maxHp = 135f;
+                    maxHp = 95f;
                     colliderRadius = 0.48f;
-                    moveSpeed = 2.25f;
-                    detectionRadius = 12.0f;
-                    attackDamage = 18f;
+                    moveSpeed = 1.30f;
+                    detectionRadius = 9.5f;
+                    attackDamage = 11f;
                     radiationDamage = 0f;
                     break;
 
                 case MutantKind.IrradiatedBrute:
-                    maxHp = 240f;
+                    maxHp = 165f;
                     colliderRadius = 0.56f;
-                    moveSpeed = 2.05f;
-                    detectionRadius = 13.0f;
-                    attackDamage = 28f;
-                    radiationDamage = 22f;
+                    moveSpeed = 1.15f;
+                    detectionRadius = 10.0f;
+                    attackDamage = 16f;
+                    radiationDamage = 12f;
                     break;
 
                 case MutantKind.Walker:
                 default:
-                    maxHp = 65f;
+                    maxHp = 50f;
                     colliderRadius = 0.44f;
-                    moveSpeed = 1.85f;
-                    detectionRadius = 10.0f;
-                    attackDamage = 12f;
+                    moveSpeed = 1.10f;
+                    detectionRadius = 8.5f;
+                    attackDamage = 7f;
                     radiationDamage = 0f;
                     break;
             }
@@ -87,12 +87,12 @@ namespace DyingHorizon.Shared.Components
         {
             switch (kind)
             {
-                case MutantKind.Runner: return 1.5f;
-                case MutantKind.MilitaryZombie: return 1.2f;
-                case MutantKind.IrradiatedBrute: return 1.1f;
+                case MutantKind.Runner: return 0.90f;
+                case MutantKind.MilitaryZombie: return 0.75f;
+                case MutantKind.IrradiatedBrute: return 0.65f;
                 case MutantKind.Walker:
                 default:
-                    return 1.0f;
+                    return 0.65f;
             }
         }
 
@@ -100,12 +100,12 @@ namespace DyingHorizon.Shared.Components
         {
             switch (kind)
             {
-                case MutantKind.Runner: return 1.45f;
-                case MutantKind.MilitaryZombie: return 1.85f;
-                case MutantKind.IrradiatedBrute: return 2.15f;
+                case MutantKind.Runner: return 1.90f;
+                case MutantKind.MilitaryZombie: return 2.25f;
+                case MutantKind.IrradiatedBrute: return 2.50f;
                 case MutantKind.Walker:
                 default:
-                    return 1.65f;
+                    return 2.10f;
             }
         }
 
@@ -113,12 +113,12 @@ namespace DyingHorizon.Shared.Components
         {
             switch (kind)
             {
-                case MutantKind.Runner: return 0.35f;
-                case MutantKind.MilitaryZombie: return 0.25f;
-                case MutantKind.IrradiatedBrute: return 0.40f;
+                case MutantKind.Runner: return 0.15f;
+                case MutantKind.MilitaryZombie: return 0.15f;
+                case MutantKind.IrradiatedBrute: return 0.20f;
                 case MutantKind.Walker:
                 default:
-                    return 0.20f;
+                    return 0.10f;
             }
         }
 

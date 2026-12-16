@@ -9,11 +9,11 @@ namespace DyingHorizon.Shared.Systems
 {
     public sealed class SurvivalVitalsSystem : IEcsSystem
     {
-        public const float HungerDrainPerSec = 0.5f;
-        public const float ThirstDrainPerSec = 0.8f;
-        public const float StarvationDamagePerSec = 2.0f;
-        public const float BleedingDamagePerSec = 2.5f;
-        public const float SafeAirRadDecayPerSec = 1.0f;
+        public const float HungerDrainPerSec = 0.22f;
+        public const float ThirstDrainPerSec = 0.32f;
+        public const float StarvationDamagePerSec = 1.0f;
+        public const float BleedingDamagePerSec = 1.25f;
+        public const float SafeAirRadDecayPerSec = 1.8f;
         public const float IrradiatedThreshold = 15.0f;
         public const float RespawnDelaySeconds = 5.0f;
 

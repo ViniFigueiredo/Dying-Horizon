@@ -10,6 +10,12 @@ namespace DyingHorizon.Shared.World
         private readonly WorldConfig _config;
         private readonly ConcurrentDictionary<long, WorldChunk> _chunkCache = new ConcurrentDictionary<long, WorldChunk>();
 
+        public const float TreeCanopyOffsetY = 0.25f;
+        public const float TreeCoverRadius = 1.35f;
+        public const float TreeSightBlockRadius = 0.95f;
+        public const float SolidCoverMargin = 0.45f;
+        public const float SightBlockAabbPadding = 0.12f;
+
         public WorldGenerator Generator => _generator;
         public WorldConfig Config => _config;
         public int CachedChunkCount => _chunkCache.Count;
@@ -190,6 +196,110 @@ namespace DyingHorizon.Shared.World
                 if (TryFindSolidHitNormal(sample, radius, dir, out hitNormal))
                 {
                     return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Returns true when a sneaking player is tucked behind/under a tree or hugging solid cover.
+        public bool IsConcealedByCover(Vec2 position)
+        {
+            int tx = (int)MathF.Floor(position.X);
+            int ty = (int)MathF.Floor(position.Y);
+
+            int minCx = ClampChunkX(tx - 2);
+            int maxCx = ClampChunkX(tx + 2);
+            int minCy = ClampChunkY(ty - 2);
+            int maxCy = ClampChunkY(ty + 2);
+
+            float treeCoverRadiusSq = TreeCoverRadius * TreeCoverRadius;
+
+            for (int cy = minCy; cy <= maxCy; cy++)
+            {
+                for (int cx = minCx; cx <= maxCx; cx++)
+                {
+                    WorldChunk chunk = GetOrLoadChunk(cx, cy);
+                    if (chunk == null) continue;
+
+                    StaticPropPlacement[] props = chunk.StaticProps;
+                    for (int i = 0; i < props.Length; i++)
+                    {
+                        StaticPropPlacement prop = props[i];
+                        if (prop.HasCanopy)
+                        {
+                            Vec2 canopyCenter = new Vec2(prop.Position.X, prop.Position.Y + TreeCanopyOffsetY);
+                            if (Vec2.DistanceSquared(position, canopyCenter) <= treeCoverRadiusSq)
+                            {
+                                return true;
+                            }
+                        }
+
+                        if (prop.IsSolid)
+                        {
+                            Vec2 c = prop.ColliderCenter;
+                            Vec2 h = prop.ColliderHalfExtents;
+                            if (CircleIntersectsAabb(position, SolidCoverMargin, c.X - h.X, c.Y - h.Y, c.X + h.X, c.Y + h.Y))
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // Returns true when a tree canopy or solid obstacle blocks the line of sight between two points.
+        public bool IsLineBlockedByCover(Vec2 from, Vec2 to)
+        {
+            int minTx = (int)MathF.Floor(MathF.Min(from.X, to.X)) - 2;
+            int maxTx = (int)MathF.Floor(MathF.Max(from.X, to.X)) + 2;
+            int minTy = (int)MathF.Floor(MathF.Min(from.Y, to.Y)) - 2;
+            int maxTy = (int)MathF.Floor(MathF.Max(from.Y, to.Y)) + 2;
+
+            int minCx = ClampChunkX(minTx);
+            int maxCx = ClampChunkX(maxTx);
+            int minCy = ClampChunkY(minTy);
+            int maxCy = ClampChunkY(maxTy);
+
+            for (int cy = minCy; cy <= maxCy; cy++)
+            {
+                for (int cx = minCx; cx <= maxCx; cx++)
+                {
+                    WorldChunk chunk = GetOrLoadChunk(cx, cy);
+                    if (chunk == null) continue;
+
+                    StaticPropPlacement[] props = chunk.StaticProps;
+                    for (int i = 0; i < props.Length; i++)
+                    {
+                        StaticPropPlacement prop = props[i];
+                        if (prop.HasCanopy)
+                        {
+                            Vec2 canopyCenter = new Vec2(prop.Position.X, prop.Position.Y + TreeCanopyOffsetY);
+                            if (SegmentIntersectsCircle(from, to, canopyCenter, TreeSightBlockRadius))
+                            {
+                                return true;
+                            }
+                        }
+
+                        if (prop.IsSolid)
+                        {
+                            Vec2 c = prop.ColliderCenter;
+                            Vec2 h = prop.ColliderHalfExtents;
+                            if (SegmentIntersectsAabb(
+                                from,
+                                to,
+                                c.X - h.X - SightBlockAabbPadding,
+                                c.Y - h.Y - SightBlockAabbPadding,
+                                c.X + h.X + SightBlockAabbPadding,
+                                c.Y + h.Y + SightBlockAabbPadding))
+                            {
+                                return true;
+                            }
+                        }
+                    }
                 }
             }
 
@@ -404,6 +514,60 @@ namespace DyingHorizon.Shared.World
         private static long PackChunkKey(int cx, int cy)
         {
             return ((long)cx << 32) | (uint)cy;
+        }
+
+        private static bool SegmentIntersectsCircle(Vec2 a, Vec2 b, Vec2 center, float radius)
+        {
+            Vec2 ab = b - a;
+            float abLenSq = ab.SqrMagnitude;
+            float t = 0f;
+            if (abLenSq > 1e-6f)
+            {
+                t = Clamp(Vec2.Dot(center - a, ab) / abLenSq, 0f, 1f);
+            }
+
+            Vec2 closest = a + (ab * t);
+            return Vec2.DistanceSquared(closest, center) <= (radius * radius);
+        }
+
+        private static bool SegmentIntersectsAabb(Vec2 a, Vec2 b, float minX, float minY, float maxX, float maxY)
+        {
+            float tMin = 0f;
+            float tMax = 1f;
+
+            if (!ClipAxis(a.X, b.X - a.X, minX, maxX, ref tMin, ref tMax))
+            {
+                return false;
+            }
+
+            if (!ClipAxis(a.Y, b.Y - a.Y, minY, maxY, ref tMin, ref tMax))
+            {
+                return false;
+            }
+
+            return tMax >= tMin;
+        }
+
+        private static bool ClipAxis(float origin, float delta, float min, float max, ref float tMin, ref float tMax)
+        {
+            if (MathF.Abs(delta) < 1e-6f)
+            {
+                return origin >= min && origin <= max;
+            }
+
+            float inv = 1f / delta;
+            float t1 = (min - origin) * inv;
+            float t2 = (max - origin) * inv;
+            if (t1 > t2)
+            {
+                float swap = t1;
+                t1 = t2;
+                t2 = swap;
+            }
+
+            if (t1 > tMin) tMin = t1;
+            if (t2 < tMax) tMax = t2;
+            return tMin <= tMax;
         }
 
         private static float Clamp(float v, float min, float max)

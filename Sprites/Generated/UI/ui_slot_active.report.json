@@ -1,0 +1,42 @@
+{
+  "input": "C:\\Users\\alexa\\.gemini\\antigravity\\brain\\b98c136c-3085-49c3-a3e7-9eba7079aad2\\active_weapon_slot_frame_1797355863608.jpg",
+  "output": "Assets\\Sprites\\Generated\\UI\\ui_slot_active.png",
+  "dimensions": {
+    "width": 32,
+    "height": 32
+  },
+  "category": "prop",
+  "recommended_ppu": 16,
+  "opaque_pixels": 1024,
+  "transparent_pixels": 0,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#15140F",
+    "#252115",
+    "#45341B",
+    "#4D3A1C",
+    "#796634",
+    "#7E5524",
+    "#7E6935",
+    "#835926",
+    "#987637",
+    "#A4813C",
+    "#AF8B41",
+    "#B38E42",
+    "#FE8800",
+    "#FEB200",
+    "#FFA401",
+    "#FFC100"
+  ],
+  "detected_bg_color": null,
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}

@@ -291,6 +291,19 @@ public static class SetupMultiplayerScene
 
         ConfigureSinglePixelSprite("Assets/Sprites/Generated/Weapons/wpn_hatchet.png", 32f, new Vector2(0.5f, 0.5f));
         ConfigureSinglePixelSprite("Assets/Sprites/Generated/Weapons/wpn_sniper_rifle.png", 32f, new Vector2(0.5f, 0.5f));
+
+        // Thematic 8-bit HUD frames (9-sliced) & status icons
+        ConfigureSlicedUiSprite("Assets/Sprites/Generated/UI/ui_panel_frame.png", 32f, new Vector4(8f, 8f, 8f, 8f));
+        ConfigureSlicedUiSprite("Assets/Sprites/Generated/UI/ui_slot_frame.png", 32f, new Vector4(6f, 6f, 6f, 6f));
+        ConfigureSlicedUiSprite("Assets/Sprites/Generated/UI/ui_slot_active.png", 32f, new Vector4(6f, 6f, 6f, 6f));
+        ConfigureSinglePixelSprite("Assets/Sprites/Generated/UI/ui_icon_hp.png", 24f, new Vector2(0.5f, 0.5f));
+        ConfigureSinglePixelSprite("Assets/Sprites/Generated/UI/ui_icon_stamina.png", 24f, new Vector2(0.5f, 0.5f));
+        ConfigureSinglePixelSprite("Assets/Sprites/Generated/UI/ui_icon_food.png", 24f, new Vector2(0.5f, 0.5f));
+        ConfigureSinglePixelSprite("Assets/Sprites/Generated/UI/ui_icon_water.png", 24f, new Vector2(0.5f, 0.5f));
+        ConfigureSinglePixelSprite("Assets/Sprites/Generated/UI/ui_icon_rad.png", 24f, new Vector2(0.5f, 0.5f));
+        ConfigureSinglePixelSprite("Assets/Sprites/Generated/UI/ui_icon_stealth.png", 24f, new Vector2(0.5f, 0.5f));
+        ConfigureSinglePixelSprite("Assets/Sprites/Generated/UI/ui_icon_sprint.png", 24f, new Vector2(0.5f, 0.5f));
+        ConfigureSinglePixelSprite("Assets/Sprites/Generated/UI/ui_icon_bleed.png", 24f, new Vector2(0.5f, 0.5f));
     }
 
     private static EntityViewManager.WeaponDirectionalSprites LoadWeaponDirectionalSet(string wpnKey)
@@ -332,6 +345,38 @@ public static class SetupMultiplayerScene
         importer.ReadTextureSettings(settings);
         settings.spriteAlignment = (int)SpriteAlignment.Custom;
         settings.spritePivot = pivot;
+        importer.SetTextureSettings(settings);
+
+        importer.SaveAndReimport();
+    }
+
+    private static void ConfigureSlicedUiSprite(string assetPath, float ppu, Vector4 border)
+    {
+        if (!File.Exists(assetPath))
+        {
+            return;
+        }
+
+        AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+        TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+        if (importer == null)
+        {
+            return;
+        }
+
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = ppu;
+        importer.spriteBorder = border;
+        importer.filterMode = FilterMode.Point;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.mipmapEnabled = false;
+        importer.alphaIsTransparency = true;
+
+        TextureImporterSettings settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.spriteAlignment = (int)SpriteAlignment.Center;
+        settings.spritePivot = new Vector2(0.5f, 0.5f);
         importer.SetTextureSettings(settings);
 
         importer.SaveAndReimport();
@@ -553,14 +598,26 @@ public static class SetupMultiplayerScene
         scaler.matchWidthOrHeight = 0.5f;
         canvasGO.AddComponent<GraphicRaycaster>();
 
-        Color panelBg = new Color(0.05f, 0.08f, 0.11f, 0.84f);
-        Color panelBorder = new Color(0.30f, 0.44f, 0.38f, 0.92f);
+        hudBridge.uiPanelFrameSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_panel_frame.png");
+        hudBridge.uiSlotFrameSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_slot_frame.png");
+        hudBridge.uiSlotActiveFrameSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_slot_active.png");
+        hudBridge.uiHpIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_icon_hp.png");
+        hudBridge.uiStaminaIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_icon_stamina.png");
+        hudBridge.uiFoodIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_icon_food.png");
+        hudBridge.uiWaterIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_icon_water.png");
+        hudBridge.uiRadiationIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_icon_rad.png");
+        hudBridge.uiStealthIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_icon_stealth.png");
+        hudBridge.uiSprintIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_icon_sprint.png");
+        hudBridge.uiBleedIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Generated/UI/ui_icon_bleed.png");
+
+        Color panelBg = new Color(0.055f, 0.072f, 0.068f, 0.90f);
+        Color panelBorder = new Color(0.30f, 0.40f, 0.34f, 0.95f);
 
         RectTransform networkPanel = CreateHudPanel(
             canvasGO.transform, "NetworkPanel",
             new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
             new Vector2(18f, -14f), new Vector2(520f, 44f),
-            panelBg, panelBorder);
+            panelBg, panelBorder, hudBridge.uiPanelFrameSprite);
 
         hudBridge.networkInfoText = CreateTmpElement(
             networkPanel, "NetworkInfoText",
@@ -573,7 +630,7 @@ public static class SetupMultiplayerScene
             canvasGO.transform, "HeaderPanel",
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
             new Vector2(0f, -14f), new Vector2(860f, 74f),
-            panelBg, panelBorder);
+            panelBg, panelBorder, hudBridge.uiPanelFrameSprite);
 
         hudBridge.goalText = CreateTmpElement(
             headerPanel, "GoalText",
@@ -590,8 +647,8 @@ public static class SetupMultiplayerScene
         RectTransform noticePanel = CreateHudPanel(
             canvasGO.transform, "NoticePanel",
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-            new Vector2(0f, 22f), new Vector2(720f, 46f),
-            panelBg, new Color(0.80f, 0.65f, 0.25f, 0.95f));
+            new Vector2(0f, 160f), new Vector2(720f, 46f),
+            panelBg, new Color(0.80f, 0.65f, 0.25f, 0.95f), hudBridge.uiSlotActiveFrameSprite);
 
         hudBridge.noticeText = CreateTmpElement(
             noticePanel, "NoticeText",
@@ -628,7 +685,8 @@ public static class SetupMultiplayerScene
         Vector2 anchoredPos,
         Vector2 sizeDelta,
         Color fillColor,
-        Color borderColor)
+        Color borderColor,
+        Sprite frameSprite = null)
     {
         GameObject panelGO = new GameObject(name, typeof(RectTransform));
         panelGO.transform.SetParent(parent, false);
@@ -638,6 +696,17 @@ public static class SetupMultiplayerScene
         rt.pivot = pivot;
         rt.anchoredPosition = anchoredPos;
         rt.sizeDelta = sizeDelta;
+
+        if (frameSprite != null)
+        {
+            Image frameImg = panelGO.AddComponent<Image>();
+            frameImg.sprite = frameSprite;
+            frameImg.type = Image.Type.Sliced;
+            frameImg.pixelsPerUnitMultiplier = 0.65f;
+            frameImg.color = Color.white;
+            frameImg.raycastTarget = false;
+            return rt;
+        }
 
         Image borderImg = panelGO.AddComponent<Image>();
         borderImg.color = borderColor;

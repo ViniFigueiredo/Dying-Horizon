@@ -6,11 +6,11 @@ namespace DyingHorizon.Shared.World
     public readonly struct WorldConfig : IEquatable<WorldConfig>
     {
         public const int DefaultSeed = 2026;
-        public const int DefaultChunksX = 16;
-        public const int DefaultChunksY = 16;
+        public const int DefaultChunksX = 32;
+        public const int DefaultChunksY = 32;
         public const int FixedChunkSize = 16;
         public const int MinChunks = 4;
-        public const int MaxChunks = 32;
+        public const int MaxChunks = 48;
 
         public static readonly WorldConfig Default = new WorldConfig(DefaultSeed, DefaultChunksX, DefaultChunksY, FixedChunkSize);
 

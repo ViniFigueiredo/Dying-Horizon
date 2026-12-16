@@ -949,7 +949,7 @@ namespace DyingHorizon.Shared.World
             }
 
             float coverage = (float)freeWalkable.Count / (size * size);
-            int mutantTarget = coverage > 0.5f ? rng.NextInt(1, 4) : (rng.NextBool(coverage) ? 1 : 0);
+            int mutantTarget = rng.NextBool(coverage * 0.45f) ? 1 : 0;
             int lootTarget = coverage > 0.4f ? rng.NextInt(1, 3) : (rng.NextBool(coverage) ? 1 : 0);
 
             for (int m = 0; m < mutantTarget && freeWalkable.Count > 0; m++)

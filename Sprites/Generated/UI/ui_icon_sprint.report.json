@@ -1,0 +1,40 @@
+{
+  "input": "C:\\Users\\alexa\\.gemini\\antigravity\\brain\\b98c136c-3085-49c3-a3e7-9eba7079aad2\\hud_sprint_boot_icon_v3_1797355929856.jpg",
+  "output": "Assets\\Sprites\\Generated\\UI\\ui_icon_sprint.png",
+  "dimensions": {
+    "width": 24,
+    "height": 24
+  },
+  "category": "item",
+  "recommended_ppu": 16,
+  "opaque_pixels": 215,
+  "transparent_pixels": 361,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#1C1206",
+    "#21130A",
+    "#8D3B00",
+    "#913C01",
+    "#953B00",
+    "#E34E01",
+    "#E55402",
+    "#F59A02",
+    "#F69602",
+    "#FA9803",
+    "#FA9C02",
+    "#FFBB03",
+    "#FFBF08",
+    "#FFDD7C"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}

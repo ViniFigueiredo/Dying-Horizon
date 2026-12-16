@@ -136,11 +136,11 @@ namespace DyingHorizon.Shared.Components
                 TargetResources = 5,
                 Kills = 0,
                 UnlockedWeaponsMask = 1, // Slot 0 (Pistol M1911) unlocked by default; Hatchet melee (-1) always available
-                Bandages = 1,
-                Medkits = 0,
-                Rations = 1,
-                WaterBottles = 1,
-                AntiRads = 0
+                Bandages = 2,
+                Medkits = 1,
+                Rations = 2,
+                WaterBottles = 2,
+                AntiRads = 1
             };
         }
 

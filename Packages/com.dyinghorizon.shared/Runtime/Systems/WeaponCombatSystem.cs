@@ -52,133 +52,176 @@ namespace DyingHorizon.Shared.Systems
                     continue;
                 }
 
-                ref WeaponInventory weapons = ref world.Get<WeaponInventory>(player);
-                ref PlayerInputState input = ref world.Get<PlayerInputState>(player);
-                Transform2D transform = world.Get<Transform2D>(player);
-                SurvivorInventory inventory = world.TryGet(player, out SurvivorInventory inv)
-                    ? inv
-                    : SurvivorInventory.CreateDefault();
-                uint playerNetId = world.TryGet(player, out NetworkIdentity netId) ? netId.NetId : 0u;
-
-                if (input.RequestedWeaponSlot != PlayerInputState.WeaponSlotNoChange)
-                {
-                    sbyte req = input.RequestedWeaponSlot;
-                    if (req == PlayerInputState.WeaponSlotUnarmed)
-                    {
-                        weapons.ActiveSlot = PlayerInputState.WeaponSlotUnarmed;
-                    }
-                    else if (req >= 0 && req < WeaponCatalog.Count && inventory.HasWeapon(req))
-                    {
-                        weapons.ActiveSlot = req;
-                    }
-
-                    input.RequestedWeaponSlot = PlayerInputState.WeaponSlotNoChange;
-                }
-
-                if (weapons.FireCooldown > 0f)
-                {
-                    weapons.FireCooldown = MathF.Max(0f, weapons.FireCooldown - dt);
-                }
-
-                bool wantsFire = (input.ActionFlags & ActionFlags.Fire) != 0;
-                bool wantsReload = (input.ActionFlags & ActionFlags.Reload) != 0;
-
-                if (!wantsFire)
-                {
-                    weapons.TriggerWasHeld = false;
-                }
-
-                Vec2 aimDir = input.AimDirection.SqrMagnitude > 1e-4f
-                    ? input.AimDirection.Normalized
-                    : (world.TryGet(player, out FacingState facing) && facing.AimDirection.SqrMagnitude > 1e-4f
-                        ? facing.AimDirection.Normalized
-                        : Vec2.Right);
-
-                // Slot -1 is always the silent melee weapon.
-                if (weapons.ActiveSlot == PlayerInputState.WeaponSlotUnarmed)
-                {
-                    if (wantsFire && !weapons.TriggerWasHeld && weapons.FireCooldown <= 0f)
-                    {
-                        weapons.FireCooldown = MeleeCooldownSeconds;
-                        weapons.TriggerWasHeld = true;
-                        PerformMeleeStrike(world, player, playerNetId, transform.Position, aimDir);
-                    }
-
-                    continue;
-                }
-
-                if (weapons.ActiveSlot < 0 || !WeaponCatalog.TryGet(weapons.ActiveSlot, out WeaponDef def))
-                {
-                    continue;
-                }
-
-                if (wantsReload && weapons.FireCooldown <= 0f)
-                {
-                    if (TryReload(ref weapons, def, world, playerNetId, transform.Position))
-                    {
-                        continue;
-                    }
-                }
-
-                if (!wantsFire)
-                {
-                    continue;
-                }
-
-                if (!def.Automatic && weapons.TriggerWasHeld)
-                {
-                    continue;
-                }
-
-                if (weapons.FireCooldown > 0f)
-                {
-                    continue;
-                }
-
-                ushort currentAmmo = weapons.GetAmmo(def.Slot);
-                if (currentAmmo == 0)
-                {
-                    TryReload(ref weapons, def, world, playerNetId, transform.Position);
-                    continue;
-                }
-
-                ushort ammoAfter = (ushort)(currentAmmo - 1);
-                weapons.SetAmmo(def.Slot, ammoAfter);
-                weapons.FireCooldown = def.CooldownSeconds;
-                weapons.TriggerWasHeld = true;
-
-                Vec2 muzzlePos = transform.Position + (aimDir * MuzzleOffset);
-                float spreadRad = def.SpreadDeg * (MathF.PI / 180f);
-
-                for (int p = 0; p < def.Pellets; p++)
-                {
-                    float offsetAngle;
-                    if (def.Pellets > 1)
-                    {
-                        float t = (float)p / (def.Pellets - 1) - 0.5f;
-                        float jitter = (world.Rng.NextFloat() - 0.5f) * (spreadRad * 0.25f);
-                        offsetAngle = (t * spreadRad) + jitter;
-                    }
-                    else
-                    {
-                        offsetAngle = (world.Rng.NextFloat() - 0.5f) * spreadRad;
-                    }
-
-                    Vec2 pelletDir = aimDir.Rotate(offsetAngle).Normalized;
-                    SpawnProjectile(world, playerNetId, muzzlePos, pelletDir, def);
-                }
-
-                world.FrameEvents.Add(new CombatEvent
-                {
-                    Type = CombatEventType.ShotFired,
-                    SourceNetId = playerNetId,
-                    TargetNetId = 0u,
-                    Position = muzzlePos,
-                    Direction = aimDir,
-                    SubType = def.Slot,
-                    Value = (short)ammoAfter
-                });
+                UpdatePlayerCombat(world, player, dt);
             }
+        }
+
+        private void UpdatePlayerCombat(EcsWorld world, Entity player, float dt)
+        {
+            ref WeaponInventory weapons = ref world.Get<WeaponInventory>(player);
+            ref PlayerInputState input = ref world.Get<PlayerInputState>(player);
+            Transform2D transform = world.Get<Transform2D>(player);
+            SurvivorInventory inventory = world.TryGet(player, out SurvivorInventory inv)
+                ? inv
+                : SurvivorInventory.CreateDefault();
+            uint playerNetId = world.TryGet(player, out NetworkIdentity netId) ? netId.NetId : 0u;
+
+            ApplyWeaponSwitchRequest(ref weapons, ref input, inventory);
+
+            if (weapons.FireCooldown > 0f)
+            {
+                weapons.FireCooldown = MathF.Max(0f, weapons.FireCooldown - dt);
+            }
+
+            bool wantsFire = (input.ActionFlags & ActionFlags.Fire) != 0;
+            bool wantsReload = (input.ActionFlags & ActionFlags.Reload) != 0;
+            if (!wantsFire)
+            {
+                weapons.TriggerWasHeld = false;
+            }
+
+            Vec2 aimDir = ResolveAimDirection(world, player, in input);
+
+            // Slot -1 is always the silent melee weapon.
+            if (weapons.ActiveSlot == PlayerInputState.WeaponSlotUnarmed)
+            {
+                if (wantsFire && !weapons.TriggerWasHeld && weapons.FireCooldown <= 0f)
+                {
+                    weapons.FireCooldown = MeleeCooldownSeconds;
+                    weapons.TriggerWasHeld = true;
+                    PerformMeleeStrike(world, player, playerNetId, transform.Position, aimDir);
+                }
+
+                return;
+            }
+
+            if (weapons.ActiveSlot < 0 || !WeaponCatalog.TryGet(weapons.ActiveSlot, out WeaponDef weaponDef))
+            {
+                return;
+            }
+
+            if (wantsReload && weapons.FireCooldown <= 0f)
+            {
+                if (TryReload(ref weapons, weaponDef, world, playerNetId, transform.Position))
+                {
+                    return;
+                }
+            }
+
+            if (!CanFireWeapon(in weapons, in weaponDef, wantsFire))
+            {
+                return;
+            }
+
+            ushort currentAmmo = weapons.GetAmmo(weaponDef.Slot);
+            if (currentAmmo == 0)
+            {
+                TryReload(ref weapons, weaponDef, world, playerNetId, transform.Position);
+                return;
+            }
+
+            FireWeapon(world, ref weapons, in weaponDef, playerNetId, transform.Position, aimDir, currentAmmo);
+        }
+
+        private static void ApplyWeaponSwitchRequest(
+            ref WeaponInventory weapons,
+            ref PlayerInputState input,
+            SurvivorInventory inventory)
+        {
+            if (input.RequestedWeaponSlot == PlayerInputState.WeaponSlotNoChange)
+            {
+                return;
+            }
+
+            sbyte requested = input.RequestedWeaponSlot;
+            if (requested == PlayerInputState.WeaponSlotUnarmed)
+            {
+                weapons.ActiveSlot = PlayerInputState.WeaponSlotUnarmed;
+            }
+            else if (requested >= 0 && requested < WeaponCatalog.Count && inventory.HasWeapon(requested))
+            {
+                weapons.ActiveSlot = requested;
+            }
+
+            input.RequestedWeaponSlot = PlayerInputState.WeaponSlotNoChange;
+        }
+
+        private static Vec2 ResolveAimDirection(EcsWorld world, Entity player, in PlayerInputState input)
+        {
+            if (input.AimDirection.SqrMagnitude > 1e-4f)
+            {
+                return input.AimDirection.Normalized;
+            }
+
+            if (world.TryGet(player, out FacingState facing) && facing.AimDirection.SqrMagnitude > 1e-4f)
+            {
+                return facing.AimDirection.Normalized;
+            }
+
+            return Vec2.Right;
+        }
+
+        private static bool CanFireWeapon(in WeaponInventory weapons, in WeaponDef def, bool wantsFire)
+        {
+            if (!wantsFire)
+            {
+                return false;
+            }
+
+            if (!def.Automatic && weapons.TriggerWasHeld)
+            {
+                return false;
+            }
+
+            return weapons.FireCooldown <= 0f;
+        }
+
+        private static void FireWeapon(
+            EcsWorld world,
+            ref WeaponInventory weapons,
+            in WeaponDef def,
+            uint playerNetId,
+            Vec2 playerPos,
+            Vec2 aimDir,
+            ushort currentAmmo)
+        {
+            ushort ammoAfter = (ushort)(currentAmmo - 1);
+            weapons.SetAmmo(def.Slot, ammoAfter);
+            weapons.FireCooldown = def.CooldownSeconds;
+            weapons.TriggerWasHeld = true;
+
+            Vec2 muzzlePos = playerPos + (aimDir * MuzzleOffset);
+            float spreadRad = def.SpreadDeg * (MathF.PI / 180f);
+
+            for (int p = 0; p < def.Pellets; p++)
+            {
+                float offsetAngle = ComputePelletSpreadAngle(world, def.Pellets, p, spreadRad);
+                Vec2 pelletDir = aimDir.Rotate(offsetAngle).Normalized;
+                SpawnProjectile(world, playerNetId, muzzlePos, pelletDir, def);
+            }
+
+            world.FrameEvents.Add(new CombatEvent
+            {
+                Type = CombatEventType.ShotFired,
+                SourceNetId = playerNetId,
+                TargetNetId = 0u,
+                Position = muzzlePos,
+                Direction = aimDir,
+                SubType = def.Slot,
+                Value = (short)ammoAfter
+            });
+        }
+
+        private static float ComputePelletSpreadAngle(EcsWorld world, int pelletCount, int pelletIndex, float spreadRad)
+        {
+            if (pelletCount <= 1)
+            {
+                return (world.Rng.NextFloat() - 0.5f) * spreadRad;
+            }
+
+            float t = (float)pelletIndex / (pelletCount - 1) - 0.5f;
+            float jitter = (world.Rng.NextFloat() - 0.5f) * (spreadRad * 0.25f);
+            return (t * spreadRad) + jitter;
         }
 
         private void PerformMeleeStrike(EcsWorld world, Entity attacker, uint attackerNetId, Vec2 origin, Vec2 aimDir)
@@ -231,111 +274,140 @@ namespace DyingHorizon.Shared.Systems
 
                 if (world.Has<MutantAI>(target) && world.Has<HealthData>(target))
                 {
-                    ref MutantAI mutant = ref world.Get<MutantAI>(target);
-                    if (mutant.IsDead)
-                    {
-                        continue;
-                    }
-
-                    ref HealthData health = ref world.Get<HealthData>(target);
-                    health.Current -= MeleeDamage;
-                    health.HitFlashTimer = 0.12f;
-
-                    Vec2 knockedPos = targetTransform.Position + (dirToTarget * MeleeKnockbackDistance);
-                    targetTransform.Position = _collision != null
-                        ? _collision.ResolveCircleMovement(targetTransform.Position, knockedPos, targetRadius)
-                        : knockedPos;
-
-                    world.FrameEvents.Add(new CombatEvent
-                    {
-                        Type = CombatEventType.HitConfirm,
-                        SourceNetId = attackerNetId,
-                        TargetNetId = targetNetId,
-                        Position = targetTransform.Position,
-                        Direction = dirToTarget,
-                        SubType = MeleeHitSubType,
-                        Value = (short)MathF.Round(MeleeDamage)
-                    });
-
-                    if (health.Current <= 0f)
-                    {
-                        health.Current = 0f;
-                        mutant.IsDead = true;
-                        mutant.RespawnTimer = ProjectileSystem.MutantRespawnSeconds;
-                        if (world.Has<Velocity2D>(target))
-                        {
-                            world.Get<Velocity2D>(target).Value = Vec2.Zero;
-                        }
-
-                        if (world.Has<SurvivorInventory>(attacker))
-                        {
-                            world.Get<SurvivorInventory>(attacker).Kills++;
-                        }
-
-                        world.FrameEvents.Add(new CombatEvent
-                        {
-                            Type = CombatEventType.EntityDied,
-                            SourceNetId = attackerNetId,
-                            TargetNetId = targetNetId,
-                            Position = targetTransform.Position,
-                            Direction = dirToTarget,
-                            SubType = (byte)EntityKind.Mutant,
-                            Value = (short)mutant.Kind
-                        });
-                    }
-
+                    ApplyMeleeHitToMutant(world, attacker, attackerNetId, target, targetNetId, ref targetTransform, targetRadius, dirToTarget);
                     continue;
                 }
 
                 if (_pvpEnabled && world.Has<PlayerTag>(target) && world.Has<SurvivorVitals>(target))
                 {
-                    ref SurvivorVitals vitals = ref world.Get<SurvivorVitals>(target);
-                    if (!vitals.IsAlive)
-                    {
-                        continue;
-                    }
-
-                    vitals.Health = MathF.Max(0f, vitals.Health - MeleeDamage);
-                    vitals.HitFlashTimer = 0.12f;
-
-                    Vec2 knockedPos = targetTransform.Position + (dirToTarget * MeleeKnockbackDistance);
-                    targetTransform.Position = _collision != null
-                        ? _collision.ResolveCircleMovement(targetTransform.Position, knockedPos, targetRadius)
-                        : knockedPos;
-
-                    world.FrameEvents.Add(new CombatEvent
-                    {
-                        Type = CombatEventType.HitConfirm,
-                        SourceNetId = attackerNetId,
-                        TargetNetId = targetNetId,
-                        Position = targetTransform.Position,
-                        Direction = dirToTarget,
-                        SubType = MeleeHitSubType,
-                        Value = (short)MathF.Round(MeleeDamage)
-                    });
-
-                    if (vitals.Health <= 0f)
-                    {
-                        vitals.RunState = SurvivorRunState.Dead;
-                        vitals.RespawnTimer = ProjectileSystem.PlayerRespawnSeconds;
-                        if (world.Has<SurvivorInventory>(attacker))
-                        {
-                            world.Get<SurvivorInventory>(attacker).Kills++;
-                        }
-
-                        world.FrameEvents.Add(new CombatEvent
-                        {
-                            Type = CombatEventType.EntityDied,
-                            SourceNetId = attackerNetId,
-                            TargetNetId = targetNetId,
-                            Position = targetTransform.Position,
-                            Direction = dirToTarget,
-                            SubType = (byte)EntityKind.Player,
-                            Value = 0
-                        });
-                    }
+                    ApplyMeleeHitToPlayer(world, attacker, attackerNetId, target, targetNetId, ref targetTransform, targetRadius, dirToTarget);
                 }
             }
+        }
+
+        private void ApplyMeleeHitToMutant(
+            EcsWorld world,
+            Entity attacker,
+            uint attackerNetId,
+            Entity target,
+            uint targetNetId,
+            ref Transform2D targetTransform,
+            float targetRadius,
+            Vec2 dirToTarget)
+        {
+            ref MutantAI mutant = ref world.Get<MutantAI>(target);
+            if (mutant.IsDead)
+            {
+                return;
+            }
+
+            ref HealthData health = ref world.Get<HealthData>(target);
+            health.Current -= MeleeDamage;
+            health.HitFlashTimer = 0.12f;
+
+            Vec2 knockedPos = targetTransform.Position + (dirToTarget * MeleeKnockbackDistance);
+            targetTransform.Position = _collision != null
+                ? _collision.ResolveCircleMovement(targetTransform.Position, knockedPos, targetRadius)
+                : knockedPos;
+
+            world.FrameEvents.Add(new CombatEvent
+            {
+                Type = CombatEventType.HitConfirm,
+                SourceNetId = attackerNetId,
+                TargetNetId = targetNetId,
+                Position = targetTransform.Position,
+                Direction = dirToTarget,
+                SubType = MeleeHitSubType,
+                Value = (short)MathF.Round(MeleeDamage)
+            });
+
+            if (health.Current > 0f)
+            {
+                return;
+            }
+
+            health.Current = 0f;
+            mutant.IsDead = true;
+            mutant.RespawnTimer = ProjectileSystem.MutantRespawnSeconds;
+            if (world.Has<Velocity2D>(target))
+            {
+                world.Get<Velocity2D>(target).Value = Vec2.Zero;
+            }
+
+            if (world.Has<SurvivorInventory>(attacker))
+            {
+                world.Get<SurvivorInventory>(attacker).Kills++;
+            }
+
+            world.FrameEvents.Add(new CombatEvent
+            {
+                Type = CombatEventType.EntityDied,
+                SourceNetId = attackerNetId,
+                TargetNetId = targetNetId,
+                Position = targetTransform.Position,
+                Direction = dirToTarget,
+                SubType = (byte)EntityKind.Mutant,
+                Value = (short)mutant.Kind
+            });
+        }
+
+        private void ApplyMeleeHitToPlayer(
+            EcsWorld world,
+            Entity attacker,
+            uint attackerNetId,
+            Entity target,
+            uint targetNetId,
+            ref Transform2D targetTransform,
+            float targetRadius,
+            Vec2 dirToTarget)
+        {
+            ref SurvivorVitals vitals = ref world.Get<SurvivorVitals>(target);
+            if (!vitals.IsAlive)
+            {
+                return;
+            }
+
+            vitals.Health = MathF.Max(0f, vitals.Health - MeleeDamage);
+            vitals.HitFlashTimer = 0.12f;
+
+            Vec2 knockedPos = targetTransform.Position + (dirToTarget * MeleeKnockbackDistance);
+            targetTransform.Position = _collision != null
+                ? _collision.ResolveCircleMovement(targetTransform.Position, knockedPos, targetRadius)
+                : knockedPos;
+
+            world.FrameEvents.Add(new CombatEvent
+            {
+                Type = CombatEventType.HitConfirm,
+                SourceNetId = attackerNetId,
+                TargetNetId = targetNetId,
+                Position = targetTransform.Position,
+                Direction = dirToTarget,
+                SubType = MeleeHitSubType,
+                Value = (short)MathF.Round(MeleeDamage)
+            });
+
+            if (vitals.Health > 0f)
+            {
+                return;
+            }
+
+            vitals.RunState = SurvivorRunState.Dead;
+            vitals.RespawnTimer = ProjectileSystem.PlayerRespawnSeconds;
+            if (world.Has<SurvivorInventory>(attacker))
+            {
+                world.Get<SurvivorInventory>(attacker).Kills++;
+            }
+
+            world.FrameEvents.Add(new CombatEvent
+            {
+                Type = CombatEventType.EntityDied,
+                SourceNetId = attackerNetId,
+                TargetNetId = targetNetId,
+                Position = targetTransform.Position,
+                Direction = dirToTarget,
+                SubType = (byte)EntityKind.Player,
+                Value = 0
+            });
         }
 
         private static bool TryReload(ref WeaponInventory weapons, WeaponDef def, EcsWorld world, uint playerNetId, Vec2 pos)

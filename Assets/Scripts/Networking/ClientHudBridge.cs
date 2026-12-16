@@ -7,6 +7,7 @@ using DyingHorizon.Shared.World;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace DyingHorizon.Client
 {
@@ -15,6 +16,7 @@ namespace DyingHorizon.Client
         private const string ServerUrlControlName = "DH_ServerUrlInput";
         private const string PlayerNameControlName = "DH_PlayerNameInput";
         private const int MinimapResolution = 128;
+        private const int MaxRemoteMapBlips = 32;
 
         [Header("HUD Text & Panels")]
         public TextMeshProUGUI goalText;
@@ -26,10 +28,53 @@ namespace DyingHorizon.Client
         public GameObject noticePanel;
         public TextMeshProUGUI noticeText;
 
+        [Header("UI Sprites")]
+        public Sprite uiPanelFrameSprite;
+        public Sprite uiSlotFrameSprite;
+        public Sprite uiSlotActiveFrameSprite;
+        public Sprite uiHpIcon;
+        public Sprite uiStaminaIcon;
+        public Sprite uiFoodIcon;
+        public Sprite uiWaterIcon;
+        public Sprite uiRadiationIcon;
+        public Sprite uiStealthIcon;
+        public Sprite uiSprintIcon;
+        public Sprite uiBleedIcon;
+
         [Header("Overlays & Minimap")]
         public bool showConnectOverlay = false;
         public bool showMinimap = true;
         public bool showFallbackVitalsIfNoTmp = true;
+
+        private sealed class VitalBarUi
+        {
+            public Image IconImage;
+            public RectTransform IconRect;
+            public Image FillImage;
+            public TextMeshProUGUI ValueText;
+        }
+
+        private sealed class WeaponSlotUi
+        {
+            public sbyte SlotId;
+            public Image FrameImage;
+            public Image ActiveTopBar;
+            public Image KeyBgImage;
+            public TextMeshProUGUI KeyText;
+            public Image IconImage;
+            public TextMeshProUGUI LabelText;
+        }
+
+        private sealed class ItemSlotUi
+        {
+            public byte QuickUseId;
+            public Image FrameImage;
+            public Image PulseOutline;
+            public Image KeyBgImage;
+            public TextMeshProUGUI KeyText;
+            public Image IconImage;
+            public TextMeshProUGUI CountText;
+        }
 
         private MultiplayerBootstrap _bootstrap;
         private ClientInputCollector _inputCollector;
@@ -51,7 +96,7 @@ namespace DyingHorizon.Client
         private int _minimapChunksY;
         private int _minimapNextRow;
         private bool _minimapDirty;
-        private readonly List<Vec2> _remotePlayerPositionsScratch = new List<Vec2>(32);
+        private readonly List<Vec2> _remotePlayerPositionsScratch = new List<Vec2>(MaxRemoteMapBlips);
 
         private RectTransform _headerPanelRect;
         private Vector2 _desktopHeaderSizeDelta;
@@ -60,28 +105,59 @@ namespace DyingHorizon.Client
         private RectTransform _noticePanelRect;
         private Vector2 _desktopNoticeAnchoredPos;
 
+        // Thematic uGUI HUD hierarchy
+        private bool _hudBuilt;
+        private GameObject _hudRoot;
+        private GameObject _vitalsPanelObj;
+        private RectTransform _vitalsPanelRect;
+        private Image _stanceBgImage;
+        private Image _stanceIconImage;
+        private TextMeshProUGUI _stanceText;
+        private VitalBarUi _hpBar;
+        private VitalBarUi _stmBar;
+        private VitalBarUi _fodBar;
+        private VitalBarUi _h2oBar;
+        private VitalBarUi _radBar;
+        private GameObject _alertBarObj;
+        private Image _alertBgImage;
+        private Image _alertIconImage;
+        private TextMeshProUGUI _alertText;
+
+        private GameObject _hotbarPanelObj;
+        private TextMeshProUGUI _activeWeaponNameText;
+        private TextMeshProUGUI _activeAmmoText;
+        private readonly WeaponSlotUi[] _weaponSlots = new WeaponSlotUi[5];
+        private readonly ItemSlotUi[] _itemSlots = new ItemSlotUi[5];
+
+        private GameObject _mobileWeaponPanelObj;
+        private Image _mobileWeaponIcon;
+        private TextMeshProUGUI _mobileWeaponText;
+        private TextMeshProUGUI _mobileItemsText;
+
+        private GameObject _minimapPanelObj;
+        private RectTransform _minimapPanelRect;
+        private RawImage _minimapRawImage;
+        private RectTransform _minimapMapRect;
+        private RectTransform _localBlipRect;
+        private readonly RectTransform[] _remoteBlipRects = new RectTransform[MaxRemoteMapBlips];
+        private TextMeshProUGUI _mapToggleText;
+        private TextMeshProUGUI _netToggleText;
+
+        // Owned runtime helper sprites (bar segment mask + solid fill)
+        private readonly List<Sprite> _ownedSprites = new List<Sprite>(4);
+        private Sprite _barOverlaySprite;
+        private TMP_FontAsset _hudFont;
+
+        // IMGUI styles used only when [F1] Quick-Connect overlay is opened
         private GUIStyle _boxStyle;
         private GUIStyle _labelStyle;
-        private GUIStyle _smallBoldStyle;
-        private GUIStyle _smallRightStyle;
-        private GUIStyle _microCenterStyle;
-        private GUIStyle _keyBadgeStyle;
         private GUIStyle _headerStyle;
-        private GUIStyle _ammoStyle;
-        private GUIStyle _bleedStyle;
         private GUIStyle _textFieldStyle;
         private GUIStyle _buttonStyle;
-        private GUIStyle _toggleButtonStyle;
-
         private Texture2D _panelBgTex;
-        private Texture2D _slotBgTex;
-        private Texture2D _slotActiveBgTex;
-        private Texture2D _slotLockedBgTex;
         private Texture2D _buttonBgTex;
         private Texture2D _buttonHoverTex;
         private Texture2D _fieldBgTex;
-        private Texture2D _whitePixelTex;
-        private bool _pointerOverHudThisRepaint;
 
         public bool IsMobileMode => (_inputCollector != null && _inputCollector.IsMobileMode) || Application.isMobilePlatform;
 
@@ -113,24 +189,1026 @@ namespace DyingHorizon.Client
                 }
             }
 
+            EnsureThematicHudBuilt();
             SyncOverlayWithConnectionState();
             ApplyResponsiveCanvasLayout(IsMobileMode);
             UpdateTmpHud();
             StepMinimapGeneration();
+            UpdateThematicHud();
             PushWebGlHudContext();
         }
 
         private void OnDestroy()
         {
+            for (int i = 0; i < _ownedSprites.Count; i++)
+            {
+                Sprite s = _ownedSprites[i];
+                if (s != null)
+                {
+                    Texture2D tex = s.texture;
+                    Destroy(s);
+                    if (tex != null)
+                    {
+                        Destroy(tex);
+                    }
+                }
+            }
+            _ownedSprites.Clear();
+
             DestroyOwnedTexture(ref _panelBgTex);
-            DestroyOwnedTexture(ref _slotBgTex);
-            DestroyOwnedTexture(ref _slotActiveBgTex);
-            DestroyOwnedTexture(ref _slotLockedBgTex);
             DestroyOwnedTexture(ref _buttonBgTex);
             DestroyOwnedTexture(ref _buttonHoverTex);
             DestroyOwnedTexture(ref _fieldBgTex);
-            DestroyOwnedTexture(ref _whitePixelTex);
             DestroyOwnedTexture(ref _minimapTex);
+        }
+
+        private void EnsureThematicHudBuilt()
+        {
+            if (_hudBuilt)
+            {
+                return;
+            }
+
+            Canvas canvas = ResolveHudCanvas();
+            if (canvas == null)
+            {
+                return;
+            }
+
+            _hudBuilt = true;
+            _hudFont = ResolveHudFont();
+            CreateProceduralHudSprites();
+
+            _hudRoot = new GameObject("SurvivalHudRoot", typeof(RectTransform));
+            _hudRoot.transform.SetParent(canvas.transform, false);
+            RectTransform rootRt = _hudRoot.GetComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.offsetMin = Vector2.zero;
+            rootRt.offsetMax = Vector2.zero;
+
+            // Keep DeathPanel and NoticePanel rendering on top of HUD elements
+            if (noticePanel != null && noticePanel.transform.parent == canvas.transform)
+            {
+                _hudRoot.transform.SetSiblingIndex(noticePanel.transform.GetSiblingIndex());
+            }
+
+            BuildTopRightToggleButtons(rootRt);
+            BuildVitalsPanel(rootRt);
+            BuildDesktopWeaponHotbar(rootRt);
+            BuildMobileWeaponPanel(rootRt);
+            BuildMinimapPanel(rootRt);
+        }
+
+        private Canvas ResolveHudCanvas()
+        {
+            if (goalText != null && goalText.canvas != null) return goalText.canvas;
+            if (networkInfoText != null && networkInfoText.canvas != null) return networkInfoText.canvas;
+            return FindAnyObjectByType<Canvas>();
+        }
+
+        private TMP_FontAsset ResolveHudFont()
+        {
+            if (goalText != null && goalText.font != null) return goalText.font;
+            if (networkInfoText != null && networkInfoText.font != null) return networkInfoText.font;
+            return TMP_Settings.defaultFontAsset;
+        }
+
+        private Sprite RegisterOwned(Sprite sprite)
+        {
+            if (sprite != null)
+            {
+                _ownedSprites.Add(sprite);
+            }
+            return sprite;
+        }
+
+        private void CreateProceduralHudSprites()
+        {
+            _barOverlaySprite = RegisterOwned(CreateSegmentedBarOverlaySprite(10));
+        }
+
+        private static Sprite CreateSegmentedBarOverlaySprite(int segments)
+        {
+            const int w = 100;
+            const int h = 12;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            Color[] px = new Color[w * h];
+            Color clear = new Color(0f, 0f, 0f, 0f);
+            Color notch = new Color(0.03f, 0.04f, 0.04f, 0.55f);
+            Color gloss = new Color(1f, 1f, 1f, 0.22f);
+            Color bottomShade = new Color(0f, 0f, 0f, 0.28f);
+
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    px[(y * w) + x] = y >= h - 2 ? gloss : (y <= 1 ? bottomShade : clear);
+                }
+            }
+
+            int step = Mathf.Max(2, w / Mathf.Max(2, segments));
+            for (int x = step; x < w; x += step)
+            {
+                for (int y = 0; y < h; y++)
+                {
+                    px[(y * w) + x] = notch;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply(false, false);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 16f);
+        }
+
+        private void BuildTopRightToggleButtons(RectTransform parent)
+        {
+            Button netBtn = CreatePixelButton(parent, "NetToggleBtn", new Vector2(1f, 1f), new Vector2(-18f, -14f), new Vector2(118f, 36f), "[F1] NET", out _netToggleText);
+            netBtn.onClick.AddListener(() => showConnectOverlay = !showConnectOverlay);
+
+            Button mapBtn = CreatePixelButton(parent, "MapToggleBtn", new Vector2(1f, 1f), new Vector2(-144f, -14f), new Vector2(106f, 36f), "[M] MAP", out _mapToggleText);
+            mapBtn.onClick.AddListener(() => showMinimap = !showMinimap);
+        }
+
+        private void BuildVitalsPanel(RectTransform parent)
+        {
+            _vitalsPanelObj = CreateSlicedPanel(parent, "ThematicVitalsPanel", uiPanelFrameSprite,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(18f, -68f), new Vector2(286f, 172f));
+            _vitalsPanelRect = _vitalsPanelObj.GetComponent<RectTransform>();
+            _vitalsPanelRect.localScale = new Vector3(1.30f, 1.30f, 1f);
+
+            // Header bar with title and live stance pill
+            Image headerBg = CreateSolidImage(_vitalsPanelRect, "HeaderStrip",
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -6f), new Vector2(-12f, 26f),
+                new Color(0.08f, 0.11f, 0.095f, 0.92f));
+
+            CreateSolidImage(_vitalsPanelRect, "HeaderRule",
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -32f), new Vector2(-12f, 2f),
+                new Color(0.32f, 0.41f, 0.35f, 0.85f));
+
+            CreateHudLabel(headerBg.rectTransform, "Title",
+                new Vector2(0f, 0f), new Vector2(0.56f, 1f), new Vector2(0f, 0.5f),
+                new Vector2(8f, 0f), Vector2.zero,
+                12f, TextAlignmentOptions.MidlineLeft, new Color(0.95f, 0.84f, 0.48f), "STATUS // BIO");
+
+            GameObject stanceObj = CreateSlicedPanel(headerBg.rectTransform, "StanceBadge", uiSlotFrameSprite,
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(-4f, 0f), new Vector2(96f, 22f));
+            _stanceBgImage = stanceObj.GetComponent<Image>();
+
+            _stanceIconImage = CreateIconImage(stanceObj.GetComponent<RectTransform>(), "StanceIcon",
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(5f, 0f), new Vector2(16f, 16f), uiStealthIcon);
+            _stanceIconImage.enabled = false;
+
+            _stanceText = CreateHudLabel(stanceObj.GetComponent<RectTransform>(), "StanceText",
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                new Vector2(8f, 0f), new Vector2(-12f, 0f),
+                11f, TextAlignmentOptions.Center, Color.white, "WALK");
+
+            // 5 Segmented Vital Bars with Nano Banana 8-bit icons
+            float y = -40f;
+            const float step = 25f;
+            _hpBar = CreateVitalRow(_vitalsPanelRect, "RowHP", y, uiHpIcon, "HP"); y -= step;
+            _stmBar = CreateVitalRow(_vitalsPanelRect, "RowSTM", y, uiStaminaIcon, "STM"); y -= step;
+            _fodBar = CreateVitalRow(_vitalsPanelRect, "RowFOD", y, uiFoodIcon, "FOD"); y -= step;
+            _h2oBar = CreateVitalRow(_vitalsPanelRect, "RowH2O", y, uiWaterIcon, "H2O"); y -= step;
+            _radBar = CreateVitalRow(_vitalsPanelRect, "RowRAD", y, uiRadiationIcon, "RAD");
+
+            // Hazard alert banner (bleeding / radiation)
+            _alertBarObj = CreateSlicedPanel(_vitalsPanelRect, "HazardAlert", uiSlotFrameSprite,
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 8f), new Vector2(-16f, 24f));
+            RectTransform alertRt = _alertBarObj.GetComponent<RectTransform>();
+            _alertBgImage = _alertBarObj.GetComponent<Image>();
+
+            _alertIconImage = CreateIconImage(alertRt, "AlertIcon",
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(6f, 0f), new Vector2(18f, 18f), uiBleedIcon);
+
+            _alertText = CreateHudLabel(alertRt, "AlertText",
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                new Vector2(10f, 0f), new Vector2(-24f, 0f),
+                11.5f, TextAlignmentOptions.Center, Color.white, "BLEEDING! [B] BANDAGE");
+            _alertBarObj.SetActive(false);
+        }
+
+        private VitalBarUi CreateVitalRow(RectTransform parent, string name, float yOffset, Sprite iconSprite, string shortTag)
+        {
+            GameObject row = new GameObject(name, typeof(RectTransform));
+            row.transform.SetParent(parent, false);
+            RectTransform rowRt = row.GetComponent<RectTransform>();
+            rowRt.anchorMin = new Vector2(0f, 1f);
+            rowRt.anchorMax = new Vector2(1f, 1f);
+            rowRt.pivot = new Vector2(0.5f, 1f);
+            rowRt.anchoredPosition = new Vector2(0f, yOffset);
+            rowRt.sizeDelta = new Vector2(-16f, 21f);
+
+            Image iconImg = CreateIconImage(rowRt, "Icon",
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(2f, 0f), new Vector2(18f, 18f), iconSprite);
+
+            CreateHudLabel(rowRt, "Tag",
+                new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f),
+                new Vector2(24f, 0f), new Vector2(34f, 0f),
+                11f, TextAlignmentOptions.MidlineLeft, new Color(0.76f, 0.84f, 0.78f), shortTag);
+
+            // Recessed dark metal gauge track
+            Image trackBg = CreateSolidImage(rowRt, "TrackBorder",
+                new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(29f, 0f), new Vector2(-60f, 16f),
+                new Color(0.22f, 0.29f, 0.25f, 0.98f));
+
+            Image trackInner = CreateSolidImage(trackBg.rectTransform, "TrackInner",
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(-2f, -2f),
+                new Color(0.03f, 0.04f, 0.045f, 0.98f));
+
+            // Smooth fill bar (using anchored right-edge scaling via Image.Type.Filled)
+            GameObject fillObj = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fillObj.transform.SetParent(trackInner.rectTransform, false);
+            RectTransform fillRt = fillObj.GetComponent<RectTransform>();
+            fillRt.anchorMin = Vector2.zero;
+            fillRt.anchorMax = Vector2.one;
+            fillRt.offsetMin = Vector2.zero;
+            fillRt.offsetMax = Vector2.zero;
+            Image fillImg = fillObj.GetComponent<Image>();
+            fillImg.sprite = CreateFillHelperSprite();
+            fillImg.type = Image.Type.Filled;
+            fillImg.fillMethod = Image.FillMethod.Horizontal;
+            fillImg.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fillImg.fillAmount = 1f;
+            fillImg.raycastTarget = false;
+
+            // Segmented notch + gloss highlight overlay
+            GameObject segObj = new GameObject("Segments", typeof(RectTransform), typeof(Image));
+            segObj.transform.SetParent(trackInner.rectTransform, false);
+            RectTransform segRt = segObj.GetComponent<RectTransform>();
+            segRt.anchorMin = Vector2.zero;
+            segRt.anchorMax = Vector2.one;
+            segRt.offsetMin = Vector2.zero;
+            segRt.offsetMax = Vector2.zero;
+            Image segImg = segObj.GetComponent<Image>();
+            segImg.sprite = _barOverlaySprite;
+            segImg.type = Image.Type.Simple;
+            segImg.raycastTarget = false;
+
+            TextMeshProUGUI valTmp = CreateHudLabel(trackInner.rectTransform, "Value",
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(-8f, 0f),
+                11f, TextAlignmentOptions.MidlineRight, Color.white, "100%");
+
+            return new VitalBarUi
+            {
+                IconImage = iconImg,
+                IconRect = iconImg.rectTransform,
+                FillImage = fillImg,
+                ValueText = valTmp
+            };
+        }
+
+        private Sprite _solidWhiteSprite;
+        private Sprite CreateFillHelperSprite()
+        {
+            if (_solidWhiteSprite == null)
+            {
+                Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false)
+                {
+                    filterMode = FilterMode.Point
+                };
+                tex.SetPixels(new[] { Color.white, Color.white, Color.white, Color.white });
+                tex.Apply(false, false);
+                _solidWhiteSprite = RegisterOwned(Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f), 2f));
+            }
+            return _solidWhiteSprite;
+        }
+
+        private void BuildDesktopWeaponHotbar(RectTransform parent)
+        {
+            const float panelW = 668f;
+            const float panelH = 104f;
+
+            _hotbarPanelObj = CreateSlicedPanel(parent, "ThematicWeaponHotbar", uiPanelFrameSprite,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 16f), new Vector2(panelW, panelH));
+            RectTransform panelRt = _hotbarPanelObj.GetComponent<RectTransform>();
+            panelRt.localScale = new Vector3(1.24f, 1.24f, 1f);
+
+            // Header bar: active weapon name + ammo counter
+            Image topStrip = CreateSolidImage(panelRt, "WeaponHeaderStrip",
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -5f), new Vector2(-10f, 24f),
+                new Color(0.11f, 0.145f, 0.125f, 0.98f));
+
+            CreateSolidImage(panelRt, "WeaponHeaderRule",
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -29f), new Vector2(-10f, 2f),
+                new Color(0.32f, 0.41f, 0.35f, 0.85f));
+
+            _activeWeaponNameText = CreateHudLabel(topStrip.rectTransform, "ActiveWeaponName",
+                new Vector2(0f, 0f), new Vector2(0.58f, 1f), new Vector2(0f, 0.5f),
+                new Vector2(8f, 0f), Vector2.zero,
+                12.5f, TextAlignmentOptions.MidlineLeft, new Color(0.96f, 0.85f, 0.48f), "SURVIVAL HATCHET");
+
+            _activeAmmoText = CreateHudLabel(topStrip.rectTransform, "ActiveAmmo",
+                new Vector2(0.50f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f),
+                new Vector2(-8f, 0f), Vector2.zero,
+                13f, TextAlignmentOptions.MidlineRight, new Color(0.95f, 0.95f, 0.84f), "MELEE");
+
+            // 5 Weapon Slots: [Q] Hatchet, [1] M1911, [2] Shotgun, [3] AK-47, [4] Sniper
+            float curX = 12f;
+            const float slotY = 9f;
+            const float wpnW = 70f;
+            const float slotH = 62f;
+            const float gap = 6f;
+
+            for (int i = 0; i < 5; i++)
+            {
+                sbyte slotId = (sbyte)(i - 1);
+                string keyTag = slotId == PlayerInputState.WeaponSlotMelee ? "Q" : (slotId + 1).ToString();
+
+                GameObject slotObj = CreateSlicedPanel(panelRt, "WpnSlot_" + keyTag, uiSlotFrameSprite,
+                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f),
+                    new Vector2(curX, slotY), new Vector2(wpnW, slotH));
+                RectTransform slotRt = slotObj.GetComponent<RectTransform>();
+                Image frameImg = slotObj.GetComponent<Image>();
+                frameImg.raycastTarget = true;
+
+                Button btn = slotObj.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                sbyte capturedSlot = slotId;
+                btn.onClick.AddListener(() =>
+                {
+                    if (_inputCollector != null)
+                    {
+                        _inputCollector.RequestWeaponSlot(capturedSlot);
+                    }
+                });
+
+                Image activeTopBar = CreateSolidImage(slotRt, "ActiveBar",
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -2f), new Vector2(-4f, 3f),
+                    new Color(0.98f, 0.76f, 0.24f, 1f));
+                activeTopBar.enabled = false;
+
+                Image keyBg = CreateSolidImage(slotRt, "KeyBg",
+                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(4f, -6f), new Vector2(17f, 16f),
+                    new Color(0.16f, 0.22f, 0.19f, 0.96f));
+                TextMeshProUGUI keyTxt = CreateHudLabel(keyBg.rectTransform, "Key",
+                    Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                    Vector2.zero, Vector2.zero,
+                    10f, TextAlignmentOptions.Center, Color.white, keyTag);
+
+                Image iconImg = CreateIconImage(slotRt, "Icon",
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(2f, 2f), new Vector2(42f, 30f), null);
+
+                TextMeshProUGUI lblTxt = CreateHudLabel(slotRt, "Label",
+                    new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                    new Vector2(0f, 3f), new Vector2(-4f, 14f),
+                    9.5f, TextAlignmentOptions.Center, new Color(0.84f, 0.88f, 0.84f), GetWeaponShortLabel(slotId));
+
+                _weaponSlots[i] = new WeaponSlotUi
+                {
+                    SlotId = slotId,
+                    FrameImage = frameImg,
+                    ActiveTopBar = activeTopBar,
+                    KeyBgImage = keyBg,
+                    KeyText = keyTxt,
+                    IconImage = iconImg,
+                    LabelText = lblTxt
+                };
+
+                curX += wpnW + gap;
+            }
+
+            // Vertical divider between Weapons and Consumables
+            CreateSolidImage(panelRt, "Divider",
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(curX + 3f, slotY + 5f), new Vector2(2f, slotH - 10f),
+                new Color(0.30f, 0.40f, 0.34f, 0.85f));
+            curX += 11f;
+
+            // 5 Survival Consumable Slots
+            (byte id, string key, string tag)[] itemDefs =
+            {
+                (QuickUseSlot.Bandage, "B", "BND"),
+                (QuickUseSlot.Medkit, "6", "MED"),
+                (QuickUseSlot.Ration, "7", "FOD"),
+                (QuickUseSlot.Water, "8", "H2O"),
+                (QuickUseSlot.AntiRad, "9", "RAD")
+            };
+
+            const float itemW = 48f;
+            const float itemGap = 5f;
+            for (int i = 0; i < itemDefs.Length; i++)
+            {
+                GameObject slotObj = CreateSlicedPanel(panelRt, "ItemSlot_" + itemDefs[i].tag, uiSlotFrameSprite,
+                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f),
+                    new Vector2(curX, slotY), new Vector2(itemW, slotH));
+                RectTransform slotRt = slotObj.GetComponent<RectTransform>();
+                Image frameImg = slotObj.GetComponent<Image>();
+                frameImg.raycastTarget = true;
+
+                Button btn = slotObj.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                byte capturedItem = itemDefs[i].id;
+                btn.onClick.AddListener(() =>
+                {
+                    if (_inputCollector != null)
+                    {
+                        _inputCollector.RequestQuickUse(capturedItem);
+                    }
+                });
+
+                Image pulseImg = CreateSolidImage(slotRt, "Pulse",
+                    Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                    Vector2.zero, new Vector2(-4f, -4f),
+                    new Color(0.95f, 0.22f, 0.22f, 0f));
+                pulseImg.enabled = false;
+
+                Image keyBg = CreateSolidImage(slotRt, "KeyBg",
+                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(4f, -4f), new Vector2(15f, 15f),
+                    new Color(0.16f, 0.22f, 0.19f, 0.96f));
+                TextMeshProUGUI keyTxt = CreateHudLabel(keyBg.rectTransform, "Key",
+                    Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                    Vector2.zero, Vector2.zero,
+                    9.5f, TextAlignmentOptions.Center, Color.white, itemDefs[i].key);
+
+                Image iconImg = CreateIconImage(slotRt, "Icon",
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(0f, 2f), new Vector2(26f, 26f), null);
+
+                TextMeshProUGUI countTxt = CreateHudLabel(slotRt, "Count",
+                    new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                    new Vector2(0f, 3f), new Vector2(-4f, 14f),
+                    10.5f, TextAlignmentOptions.Center, new Color(0.96f, 0.88f, 0.52f), "x0");
+
+                _itemSlots[i] = new ItemSlotUi
+                {
+                    QuickUseId = itemDefs[i].id,
+                    FrameImage = frameImg,
+                    PulseOutline = pulseImg,
+                    KeyBgImage = keyBg,
+                    KeyText = keyTxt,
+                    IconImage = iconImg,
+                    CountText = countTxt
+                };
+
+                curX += itemW + itemGap;
+            }
+        }
+
+        private void BuildMobileWeaponPanel(RectTransform parent)
+        {
+            _mobileWeaponPanelObj = CreateSlicedPanel(parent, "MobileWeaponPanel", uiPanelFrameSprite,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-18f, -60f), new Vector2(260f, 64f));
+            RectTransform rt = _mobileWeaponPanelObj.GetComponent<RectTransform>();
+            rt.localScale = new Vector3(1.10f, 1.10f, 1f);
+
+            _mobileWeaponIcon = CreateIconImage(rt, "WpnIcon",
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(10f, -8f), new Vector2(24f, 22f), null);
+
+            _mobileWeaponText = CreateHudLabel(rt, "WpnText",
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f),
+                new Vector2(40f, -7f), new Vector2(-48f, 22f),
+                12f, TextAlignmentOptions.MidlineLeft, new Color(0.96f, 0.86f, 0.50f), "HATCHET");
+
+            _mobileItemsText = CreateHudLabel(rt, "ItemsText",
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 7f), new Vector2(-16f, 20f),
+                10.5f, TextAlignmentOptions.MidlineLeft, new Color(0.88f, 0.93f, 0.90f), "BND:0 MED:0 FOD:0 H2O:0 RAD:0");
+
+            _mobileWeaponPanelObj.SetActive(false);
+        }
+
+        private void BuildMinimapPanel(RectTransform parent)
+        {
+            const float mapSize = 152f;
+            const float boxW = mapSize + 14f;
+            const float boxH = mapSize + 32f;
+
+            _minimapPanelObj = CreateSlicedPanel(parent, "ThematicRadarMinimap", uiPanelFrameSprite,
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f),
+                new Vector2(-14f, 12f), new Vector2(boxW, boxH));
+            _minimapPanelRect = _minimapPanelObj.GetComponent<RectTransform>();
+
+            CreateHudLabel(_minimapPanelRect, "MapHeader",
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -5f), new Vector2(-14f, 18f),
+                10.5f, TextAlignmentOptions.MidlineLeft, new Color(0.86f, 0.90f, 0.72f), "RADAR // ISLAND [M]");
+
+            GameObject mapObj = new GameObject("MapTexture", typeof(RectTransform), typeof(RawImage));
+            mapObj.transform.SetParent(_minimapPanelRect, false);
+            _minimapMapRect = mapObj.GetComponent<RectTransform>();
+            _minimapMapRect.anchorMin = new Vector2(0.5f, 0f);
+            _minimapMapRect.anchorMax = new Vector2(0.5f, 0f);
+            _minimapMapRect.pivot = new Vector2(0.5f, 0f);
+            _minimapMapRect.anchoredPosition = new Vector2(0f, 7f);
+            _minimapMapRect.sizeDelta = new Vector2(mapSize, mapSize);
+            _minimapRawImage = mapObj.GetComponent<RawImage>();
+            _minimapRawImage.raycastTarget = false;
+
+            // Compass cardinal labels
+            CreateHudLabel(_minimapMapRect, "N", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(16f, 14f), 9.5f, TextAlignmentOptions.Center, new Color(0.98f, 0.86f, 0.46f), "N");
+            CreateHudLabel(_minimapMapRect, "S", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(16f, 14f), 9.5f, TextAlignmentOptions.Center, new Color(0.75f, 0.82f, 0.78f, 0.8f), "S");
+            CreateHudLabel(_minimapMapRect, "W", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(2f, 0f), new Vector2(16f, 14f), 9.5f, TextAlignmentOptions.Center, new Color(0.75f, 0.82f, 0.78f, 0.8f), "W");
+            CreateHudLabel(_minimapMapRect, "E", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-2f, 0f), new Vector2(16f, 14f), 9.5f, TextAlignmentOptions.Center, new Color(0.75f, 0.82f, 0.78f, 0.8f), "E");
+
+            for (int i = 0; i < MaxRemoteMapBlips; i++)
+            {
+                Image remoteImg = CreateSolidImage(_minimapMapRect, "RemoteBlip_" + i,
+                    Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f),
+                    Vector2.zero, new Vector2(5f, 5f), new Color(0.45f, 0.86f, 1.0f, 0.96f));
+                remoteImg.gameObject.SetActive(false);
+                _remoteBlipRects[i] = remoteImg.rectTransform;
+            }
+
+            Image localOuter = CreateSolidImage(_minimapMapRect, "LocalBlip",
+                Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(7f, 7f), new Color(0.28f, 1.0f, 0.45f, 1f));
+            CreateSolidImage(localOuter.rectTransform, "Core",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(3f, 3f), Color.white);
+            _localBlipRect = localOuter.rectTransform;
+        }
+
+        private void UpdateThematicHud()
+        {
+            if (!_hudBuilt || _bootstrap == null)
+            {
+                return;
+            }
+
+            bool isMobile = IsMobileMode;
+            ClientEcsSession session = _bootstrap.Session;
+            bool hasSession = session != null && session.HasWelcome;
+
+            if (_mapToggleText != null)
+            {
+                _mapToggleText.text = showMinimap ? "[M] MAP" : "[M] OFF";
+            }
+
+            if (_netToggleText != null)
+            {
+                _netToggleText.text = showConnectOverlay ? "[F1] HIDE" : "[F1] NET";
+            }
+
+            if (_vitalsPanelObj != null && _vitalsPanelObj.activeSelf != hasSession)
+            {
+                _vitalsPanelObj.SetActive(hasSession);
+            }
+
+            if (_hotbarPanelObj != null)
+            {
+                bool showDesktopHotbar = hasSession && !isMobile;
+                if (_hotbarPanelObj.activeSelf != showDesktopHotbar)
+                {
+                    _hotbarPanelObj.SetActive(showDesktopHotbar);
+                }
+            }
+
+            if (_mobileWeaponPanelObj != null)
+            {
+                bool showMobileWpn = hasSession && isMobile && !showConnectOverlay;
+                if (_mobileWeaponPanelObj.activeSelf != showMobileWpn)
+                {
+                    _mobileWeaponPanelObj.SetActive(showMobileWpn);
+                }
+            }
+
+            if (_minimapPanelObj != null)
+            {
+                bool showMap = hasSession && showMinimap && _minimapTex != null && !(isMobile && showConnectOverlay);
+                if (_minimapPanelObj.activeSelf != showMap)
+                {
+                    _minimapPanelObj.SetActive(showMap);
+                }
+            }
+
+            if (!hasSession)
+            {
+                return;
+            }
+
+            LocalPlayerVitalsDto v = session.LocalVitals;
+            UpdateVitalsUi(session, in v, isMobile);
+            UpdateWeaponAndItemsUi(in v, isMobile);
+            UpdateMinimapUi(session, isMobile);
+        }
+
+        private void UpdateVitalsUi(ClientEcsSession session, in LocalPlayerVitalsDto v, bool isMobile)
+        {
+            bool isAlive = v.RunState == SurvivorRunState.Alive;
+            bool isBleeding = isAlive && (v.StatusFlags & SurvivorStatusFlags.Bleeding) != 0;
+            bool isIrradiated = isAlive && (v.StatusFlags & SurvivorStatusFlags.Irradiated) != 0;
+            bool isStealth = isAlive && (v.StatusFlags & SurvivorStatusFlags.Stealth) != 0;
+            bool isSprinting = isAlive && (v.StatusFlags & SurvivorStatusFlags.Sprinting) != 0;
+
+            float targetWidth = isMobile ? 248f : 286f;
+            float targetHeight = (isBleeding || isIrradiated) ? 202f : 172f;
+            _vitalsPanelRect.sizeDelta = new Vector2(targetWidth, targetHeight);
+            _vitalsPanelRect.anchoredPosition = new Vector2(18f, isMobile ? -62f : -68f);
+            float vScale = isMobile ? 1.05f : 1.30f;
+            _vitalsPanelRect.localScale = new Vector3(vScale, vScale, 1f);
+
+            // Stance badge
+            if (!isAlive)
+            {
+                _stanceText.text = "DEAD";
+                _stanceBgImage.color = new Color(0.75f, 0.22f, 0.22f, 1f);
+                _stanceIconImage.enabled = false;
+            }
+            else if (isStealth)
+            {
+                bool hiddenInCover = session.WorldCollision != null &&
+                                     session.TryGetLocalPlayerWorldPosition(out Vec2 localPos) &&
+                                     session.WorldCollision.IsConcealedByCover(localPos);
+                _stanceText.text = hiddenInCover ? "HIDDEN" : "STEALTH";
+                _stanceBgImage.color = hiddenInCover
+                    ? new Color(0.32f, 0.94f, 0.68f, 1f)
+                    : new Color(0.45f, 0.90f, 0.96f, 1f);
+                _stanceIconImage.sprite = uiStealthIcon;
+                _stanceIconImage.enabled = uiStealthIcon != null;
+            }
+            else if (isSprinting)
+            {
+                _stanceText.text = "SPRINT";
+                _stanceBgImage.color = new Color(1.0f, 0.78f, 0.34f, 1f);
+                _stanceIconImage.sprite = uiSprintIcon;
+                _stanceIconImage.enabled = uiSprintIcon != null;
+            }
+            else
+            {
+                _stanceText.text = "WALK";
+                _stanceBgImage.color = new Color(0.82f, 0.88f, 0.84f, 0.92f);
+                _stanceIconImage.enabled = false;
+            }
+
+            float maxHp = v.MaxHealth > 0f ? v.MaxHealth : 100f;
+            Color hpColor = v.Health <= 30f
+                ? new Color(0.94f, 0.22f, 0.20f)
+                : (v.Health <= 60f ? new Color(0.88f, 0.64f, 0.20f) : new Color(0.28f, 0.80f, 0.38f));
+            UpdateBar(_hpBar, v.Health / maxHp, Mathf.CeilToInt(v.Health) + "/" + Mathf.CeilToInt(maxHp), hpColor, v.Health <= 30f);
+
+            Color stmColor = isStealth
+                ? new Color(0.32f, 0.80f, 0.88f)
+                : (isSprinting
+                    ? new Color(0.98f, 0.76f, 0.22f)
+                    : (v.Stamina < 20f ? new Color(0.88f, 0.38f, 0.22f) : new Color(0.34f, 0.70f, 0.90f)));
+            UpdateBar(_stmBar, v.Stamina / 100f, Mathf.RoundToInt(v.Stamina) + "%", stmColor, false);
+
+            UpdateBar(_fodBar, v.Hunger / 100f, Mathf.RoundToInt(v.Hunger) + "%",
+                v.Hunger < 25f ? new Color(0.94f, 0.38f, 0.20f) : new Color(0.84f, 0.64f, 0.24f), v.Hunger < 20f);
+
+            UpdateBar(_h2oBar, v.Thirst / 100f, Mathf.RoundToInt(v.Thirst) + "%",
+                v.Thirst < 25f ? new Color(0.94f, 0.42f, 0.24f) : new Color(0.24f, 0.70f, 0.94f), v.Thirst < 20f);
+
+            UpdateBar(_radBar, v.Radiation / 100f, Mathf.RoundToInt(v.Radiation) + "%",
+                v.Radiation >= 50f ? new Color(0.96f, 0.28f, 0.18f) : new Color(0.52f, 0.90f, 0.26f), v.Radiation >= 35f);
+
+            // Hazard Alert Strip
+            if (isBleeding)
+            {
+                _alertBarObj.SetActive(true);
+                float pulse = 0.65f + (Mathf.Sin(Time.unscaledTime * 8f) * 0.35f);
+                _alertBgImage.color = new Color(1.0f, 0.28f, 0.24f, pulse);
+                _alertIconImage.sprite = uiBleedIcon;
+                _alertIconImage.enabled = uiBleedIcon != null;
+                _alertText.text = isMobile ? "BLEEDING - TAP BND!" : "BLEEDING! PRESS [B] BANDAGE";
+            }
+            else if (isIrradiated)
+            {
+                _alertBarObj.SetActive(true);
+                _alertBgImage.color = new Color(0.48f, 0.96f, 0.28f, 0.92f);
+                _alertIconImage.sprite = uiRadiationIcon;
+                _alertIconImage.enabled = uiRadiationIcon != null;
+                _alertText.text = "IRRADIATED! PRESS [9] ANTIRAD";
+            }
+            else if (_alertBarObj.activeSelf)
+            {
+                _alertBarObj.SetActive(false);
+            }
+        }
+
+        private static void UpdateBar(VitalBarUi bar, float pct, string text, Color color, bool pulseIcon)
+        {
+            if (bar == null)
+            {
+                return;
+            }
+
+            bar.FillImage.fillAmount = Mathf.Clamp01(pct);
+            bar.FillImage.color = color;
+            bar.ValueText.text = text;
+
+            if (pulseIcon)
+            {
+                float s = 1f + (Mathf.Sin(Time.unscaledTime * 8f) * 0.12f);
+                bar.IconRect.localScale = new Vector3(s, s, 1f);
+            }
+            else
+            {
+                bar.IconRect.localScale = Vector3.one;
+            }
+        }
+
+        private void UpdateWeaponAndItemsUi(in LocalPlayerVitalsDto v, bool isMobile)
+        {
+            EntityViewManager evm = _bootstrap.EntityViewManager;
+
+            if (isMobile)
+            {
+                Sprite activeIcon = GetWeaponSlotSprite(evm, v.ActiveWeaponSlot);
+                _mobileWeaponIcon.sprite = activeIcon;
+                _mobileWeaponIcon.enabled = activeIcon != null;
+                _mobileWeaponText.text = FormatWeaponInfo(in v);
+                _mobileItemsText.text = string.Format("BND:{0}  MED:{1}  FOD:{2}  H2O:{3}  RAD:{4}",
+                    v.Bandages, v.Medkits, v.Rations, v.WaterBottles, v.AntiRads);
+                return;
+            }
+
+            _activeWeaponNameText.text = GetWeaponDisplayName(v.ActiveWeaponSlot);
+            _activeAmmoText.text = FormatAmmoBadge(in v, out Color ammoColor);
+            _activeAmmoText.color = ammoColor;
+
+            for (int i = 0; i < _weaponSlots.Length; i++)
+            {
+                WeaponSlotUi ui = _weaponSlots[i];
+                bool unlocked = ui.SlotId == PlayerInputState.WeaponSlotMelee ||
+                                (ui.SlotId >= 0 && (v.UnlockedWeaponsMask & (1 << ui.SlotId)) != 0);
+                bool active = v.ActiveWeaponSlot == ui.SlotId;
+
+                ui.FrameImage.sprite = active ? uiSlotActiveFrameSprite : uiSlotFrameSprite;
+                ui.FrameImage.color = active ? Color.white : (unlocked ? Color.white : new Color(0.55f, 0.58f, 0.56f, 0.68f));
+                ui.ActiveTopBar.enabled = active;
+                ui.KeyBgImage.color = active
+                    ? new Color(0.94f, 0.72f, 0.22f, 1f)
+                    : (unlocked ? new Color(0.16f, 0.22f, 0.19f, 0.96f) : new Color(0.09f, 0.11f, 0.11f, 0.8f));
+                ui.KeyText.color = active ? new Color(0.06f, 0.05f, 0.03f, 1f) : (unlocked ? Color.white : new Color(0.45f, 0.48f, 0.48f));
+
+                Sprite icon = GetWeaponSlotSprite(evm, ui.SlotId);
+                ui.IconImage.sprite = icon;
+                ui.IconImage.enabled = icon != null;
+                ui.IconImage.color = unlocked ? Color.white : new Color(0.36f, 0.40f, 0.38f, 0.28f);
+
+                ui.LabelText.text = unlocked ? GetWeaponShortLabel(ui.SlotId) : "LOCKED";
+                ui.LabelText.color = active
+                    ? new Color(1.0f, 0.92f, 0.56f)
+                    : (unlocked ? new Color(0.80f, 0.86f, 0.82f) : new Color(0.42f, 0.46f, 0.46f, 0.75f));
+            }
+
+            bool isAlive = v.RunState == SurvivorRunState.Alive;
+            bool isBleeding = isAlive && (v.StatusFlags & SurvivorStatusFlags.Bleeding) != 0;
+            bool isIrradiated = isAlive && (v.StatusFlags & SurvivorStatusFlags.Irradiated) != 0;
+
+            UpdateItemSlot(_itemSlots[0], v.Bandages, evm != null ? evm.bandageSprite : null, isBleeding && v.Bandages > 0, new Color(0.96f, 0.20f, 0.20f));
+            UpdateItemSlot(_itemSlots[1], v.Medkits, evm != null ? evm.medkitSprite : null, v.Health <= 45f && v.Medkits > 0, new Color(0.30f, 0.88f, 0.45f));
+            UpdateItemSlot(_itemSlots[2], v.Rations, evm != null ? evm.rationSprite : null, v.Hunger < 30f && v.Rations > 0, new Color(0.92f, 0.72f, 0.24f));
+            UpdateItemSlot(_itemSlots[3], v.WaterBottles, evm != null ? evm.waterBottleSprite : null, v.Thirst < 30f && v.WaterBottles > 0, new Color(0.26f, 0.76f, 0.96f));
+            UpdateItemSlot(_itemSlots[4], v.AntiRads, evm != null ? evm.antiRadSprite : null, isIrradiated && v.AntiRads > 0, new Color(0.56f, 0.94f, 0.28f));
+        }
+
+        private void UpdateItemSlot(ItemSlotUi ui, byte count, Sprite icon, bool urgent, Color pulseColor)
+        {
+            bool hasItem = count > 0;
+            ui.FrameImage.sprite = uiSlotFrameSprite;
+            ui.FrameImage.color = hasItem ? Color.white : new Color(0.55f, 0.58f, 0.56f, 0.68f);
+            ui.IconImage.sprite = icon;
+            ui.IconImage.enabled = icon != null;
+            ui.IconImage.color = hasItem ? Color.white : new Color(0.38f, 0.42f, 0.40f, 0.28f);
+            ui.CountText.text = "x" + count;
+            ui.CountText.color = hasItem ? new Color(0.96f, 0.88f, 0.52f) : new Color(0.44f, 0.48f, 0.48f, 0.72f);
+
+            if (urgent)
+            {
+                ui.PulseOutline.enabled = true;
+                float alpha = 0.16f + (Mathf.Sin(Time.unscaledTime * 8f) * 0.14f);
+                ui.PulseOutline.color = new Color(pulseColor.r, pulseColor.g, pulseColor.b, alpha);
+            }
+            else if (ui.PulseOutline.enabled)
+            {
+                ui.PulseOutline.enabled = false;
+            }
+        }
+
+        private void UpdateMinimapUi(ClientEcsSession session, bool isMobile)
+        {
+            if (_minimapRawImage == null || _minimapTex == null)
+            {
+                return;
+            }
+
+            if (_minimapRawImage.texture != _minimapTex)
+            {
+                _minimapRawImage.texture = _minimapTex;
+            }
+
+            if (isMobile)
+            {
+                _minimapPanelRect.anchorMin = new Vector2(1f, 1f);
+                _minimapPanelRect.anchorMax = new Vector2(1f, 1f);
+                _minimapPanelRect.pivot = new Vector2(1f, 1f);
+                _minimapPanelRect.anchoredPosition = new Vector2(-18f, -138f);
+                _minimapPanelRect.localScale = new Vector3(0.88f, 0.88f, 1f);
+            }
+            else
+            {
+                _minimapPanelRect.anchorMin = new Vector2(1f, 0f);
+                _minimapPanelRect.anchorMax = new Vector2(1f, 0f);
+                _minimapPanelRect.pivot = new Vector2(1f, 0f);
+                _minimapPanelRect.anchoredPosition = new Vector2(-18f, 16f);
+                _minimapPanelRect.localScale = new Vector3(1.25f, 1.25f, 1f);
+            }
+
+            WorldConfig cfg = session.WorldConfig;
+            float worldW = Mathf.Max(1f, cfg.WidthTiles);
+            float worldH = Mathf.Max(1f, cfg.HeightTiles);
+            Vector2 mapSz = _minimapMapRect.sizeDelta;
+
+            session.CopyRemotePlayerPositions(_remotePlayerPositionsScratch);
+            int remoteCount = Mathf.Min(_remotePlayerPositionsScratch.Count, MaxRemoteMapBlips);
+            for (int i = 0; i < MaxRemoteMapBlips; i++)
+            {
+                if (i < remoteCount)
+                {
+                    Vec2 rp = _remotePlayerPositionsScratch[i];
+                    float rx = Mathf.Clamp01((rp.X - cfg.MinTileX) / worldW);
+                    float ry = Mathf.Clamp01((rp.Y - cfg.MinTileY) / worldH);
+                    _remoteBlipRects[i].anchoredPosition = new Vector2(rx * mapSz.x, ry * mapSz.y);
+                    if (!_remoteBlipRects[i].gameObject.activeSelf)
+                    {
+                        _remoteBlipRects[i].gameObject.SetActive(true);
+                    }
+                }
+                else if (_remoteBlipRects[i].gameObject.activeSelf)
+                {
+                    _remoteBlipRects[i].gameObject.SetActive(false);
+                }
+            }
+
+            if (session.TryGetLocalPlayerWorldPosition(out Vec2 lp))
+            {
+                float lx = Mathf.Clamp01((lp.X - cfg.MinTileX) / worldW);
+                float ly = Mathf.Clamp01((lp.Y - cfg.MinTileY) / worldH);
+                _localBlipRect.anchoredPosition = new Vector2(lx * mapSz.x, ly * mapSz.y);
+                float pulse = 1.0f + (Mathf.Sin(Time.unscaledTime * 6f) * 0.22f);
+                _localBlipRect.localScale = new Vector3(pulse, pulse, 1f);
+            }
+        }
+
+        private GameObject CreateSlicedPanel(
+            Transform parent,
+            string name,
+            Sprite sprite,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 pivot,
+            Vector2 anchoredPos,
+            Vector2 sizeDelta)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = sizeDelta;
+
+            Image img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.type = sprite != null && sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+            img.pixelsPerUnitMultiplier = 0.65f;
+            img.color = sprite != null ? Color.white : new Color(0.07f, 0.09f, 0.085f, 0.94f);
+            img.raycastTarget = false;
+            return go;
+        }
+
+        private Image CreateSolidImage(
+            Transform parent,
+            string name,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 pivot,
+            Vector2 anchoredPos,
+            Vector2 sizeDelta,
+            Color color)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = sizeDelta;
+
+            Image img = go.GetComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        private Image CreateIconImage(
+            Transform parent,
+            string name,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 pivot,
+            Vector2 anchoredPos,
+            Vector2 sizeDelta,
+            Sprite sprite)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = sizeDelta;
+
+            Image img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        private TextMeshProUGUI CreateHudLabel(
+            Transform parent,
+            string name,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 pivot,
+            Vector2 anchoredPos,
+            Vector2 sizeDelta,
+            float fontSize,
+            TextAlignmentOptions alignment,
+            Color color,
+            string initialText)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = pivot;
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = sizeDelta;
+
+            TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+            if (_hudFont != null)
+            {
+                tmp.font = _hudFont;
+            }
+            tmp.fontSize = fontSize;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = alignment;
+            tmp.color = color;
+            tmp.text = initialText;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.raycastTarget = false;
+            return tmp;
+        }
+
+        private Button CreatePixelButton(
+            Transform parent,
+            string name,
+            Vector2 anchor,
+            Vector2 anchoredPos,
+            Vector2 sizeDelta,
+            string label,
+            out TextMeshProUGUI labelTmp)
+        {
+            GameObject go = CreateSlicedPanel(parent, name, uiSlotFrameSprite, anchor, anchor, anchor, anchoredPos, sizeDelta);
+            Image img = go.GetComponent<Image>();
+            img.raycastTarget = true;
+
+            Button btn = go.AddComponent<Button>();
+            ColorBlock cb = btn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.15f, 1.12f, 0.95f, 1f);
+            cb.pressedColor = new Color(0.82f, 0.85f, 0.78f, 1f);
+            btn.colors = cb;
+
+            labelTmp = CreateHudLabel(go.transform, "Text",
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                Vector2.zero, Vector2.zero,
+                13.5f, TextAlignmentOptions.Center, new Color(0.94f, 0.96f, 0.90f), label);
+            return btn;
         }
 
         private void PushWebGlHudContext()
@@ -183,8 +1261,8 @@ namespace DyingHorizon.Client
             if (_noticePanelRect != null)
             {
                 _noticePanelRect.anchoredPosition = isMobile
-                    ? new Vector2(_desktopNoticeAnchoredPos.x, 96f)
-                    : new Vector2(_desktopNoticeAnchoredPos.x, 128f);
+                    ? new Vector2(_desktopNoticeAnchoredPos.x, 112f)
+                    : new Vector2(_desktopNoticeAnchoredPos.x, 160f);
             }
         }
 
@@ -329,7 +1407,7 @@ namespace DyingHorizon.Client
                 {
                     if (!controlsRoot.activeSelf) controlsRoot.SetActive(true);
                     controlsText.enabled = true;
-                    controlsText.text = "<color=#FFFFFF><b>[WASD]</b></color> Move  <color=#FFD966><b>[2x Dir]</b></color> Sprint  <color=#6BE3EC><b>[Shift]</b></color> Stealth  <color=#FFFFFF><b>[LMB]</b></color> Attack  <color=#FFFFFF><b>[Q/1-4]</b></color> Weapons  <color=#FFFFFF><b>[5-9/B]</b></color> Items  <color=#FFFFFF><b>[R]</b></color> Reload  <color=#FFFFFF><b>[M]</b></color> Map";
+                    controlsText.text = "<color=#FFFFFF><b>[WASD]</b></color> Move  <color=#FFD966><b>[2x Dir]</b></color> Sprint  <color=#6BE3EC><b>[Shift]</b></color> Stealth  <color=#FFFFFF><b>[LMB]</b></color> Attack  <color=#FFFFFF><b>[Q/1-4]</b></color> Weapons  <color=#FFFFFF><b>[5-9/B]</b></color> Items  <color=#FFFFFF><b>[R]</b></color> Reload";
                 }
             }
 
@@ -354,7 +1432,7 @@ namespace DyingHorizon.Client
                         clockText);
             }
 
-            // Hide legacy TMP vitals panel since vitals are rendered as IMGUI bars.
+            // Hide legacy static TMP vitals container replaced by our thematic panel
             if (healthText != null && healthText.transform.parent != null && healthText.transform.parent.name == "VitalsPanel")
             {
                 healthText.transform.parent.gameObject.SetActive(false);
@@ -396,615 +1474,19 @@ namespace DyingHorizon.Client
 
         private void OnGUI()
         {
-            if (_bootstrap == null)
+            if (_bootstrap == null || !showConnectOverlay)
             {
+                if (_inputCollector != null)
+                {
+                    _inputCollector.ExternalUiTextFocus = false;
+                    _inputCollector.ExternalPointerOverHud = false;
+                }
                 return;
             }
 
             float uiScale = ComputeUiScale();
-            EnsureStyles(uiScale);
-
-            if (Event.current.type == EventType.Repaint)
-            {
-                _pointerOverHudThisRepaint = false;
-            }
-
-            DrawTopRightButtons(uiScale);
-
-            if (showConnectOverlay)
-            {
-                DrawQuickConnectPanel(uiScale);
-            }
-            else if (_inputCollector != null)
-            {
-                _inputCollector.ExternalUiTextFocus = false;
-            }
-
-            if (_bootstrap.Session != null && _bootstrap.Session.HasWelcome)
-            {
-                DrawSurvivalVitalsBars(uiScale);
-                DrawWeaponAndSurvivalBelt(uiScale);
-
-                if (showMinimap && _minimapTex != null)
-                {
-                    DrawMinimap(uiScale);
-                }
-            }
-
-            if (_inputCollector != null && Event.current.type == EventType.Repaint)
-            {
-                _inputCollector.ExternalPointerOverHud = _pointerOverHudThisRepaint;
-            }
-        }
-
-        private void TrackHudHover(Rect rect)
-        {
-            if (Event.current.type == EventType.Repaint && rect.Contains(Event.current.mousePosition))
-            {
-                _pointerOverHudThisRepaint = true;
-            }
-        }
-
-        private void DrawSurvivalVitalsBars(float scale)
-        {
-            LocalPlayerVitalsDto v = _bootstrap.Session.LocalVitals;
-            bool isMobile = IsMobileMode;
-            float margin = Mathf.Round(12f * scale);
-            float topOffset = Mathf.Round((isMobile ? 48f : 56f) * scale);
-            float width = Mathf.Round((isMobile ? 222f : 268f) * scale);
-            bool isAlive = v.RunState == SurvivorRunState.Alive;
-            bool isBleeding = isAlive && (v.StatusFlags & SurvivorStatusFlags.Bleeding) != 0;
-            bool isIrradiated = isAlive && (v.StatusFlags & SurvivorStatusFlags.Irradiated) != 0;
-            bool isStealth = isAlive && (v.StatusFlags & SurvivorStatusFlags.Stealth) != 0;
-            bool isSprinting = isAlive && (v.StatusFlags & SurvivorStatusFlags.Sprinting) != 0;
-
-            float headerH = Mathf.Round((isMobile ? 20f : 22f) * scale);
-            float alertHeight = (isBleeding || isIrradiated) ? Mathf.Round(24f * scale) : 0f;
-            float rowH = Mathf.Round((isMobile ? 16f : 18f) * scale);
-            float rowGap = Mathf.Round(3f * scale);
-            float pad = Mathf.Round(8f * scale);
-            float height = headerH + (pad * 1.5f) + (rowH * 5f) + (rowGap * 4f) + Mathf.Round(6f * scale) + alertHeight;
-
-            Rect panelRect = new Rect(margin, topOffset, width, height);
-            TrackHudHover(panelRect);
-            GUI.Box(panelRect, GUIContent.none, _boxStyle);
-
-            // Top header strip with live stance badge
-            Color prev = GUI.color;
-            GUI.color = new Color(0.11f, 0.15f, 0.13f, 0.96f);
-            GUI.DrawTexture(new Rect(panelRect.x + 2f, panelRect.y + 2f, panelRect.width - 4f, headerH), _whitePixelTex);
-            GUI.color = new Color(0.32f, 0.42f, 0.36f, 0.70f);
-            GUI.DrawTexture(new Rect(panelRect.x + 2f, panelRect.y + headerH + 1f, panelRect.width - 4f, 1f), _whitePixelTex);
-            GUI.color = prev;
-
-            GUI.Label(new Rect(panelRect.x + pad, panelRect.y + 2f, width * 0.55f, headerH), "VITALS", _headerStyle);
-
-            string stanceText = !isAlive ? "DEAD" : (isStealth ? "STEALTH" : (isSprinting ? "SPRINT" : "WALK"));
-            Color stanceBg = !isAlive
-                ? new Color(0.55f, 0.14f, 0.14f, 0.95f)
-                : (isStealth
-                    ? new Color(0.14f, 0.48f, 0.54f, 0.96f)
-                    : (isSprinting
-                        ? new Color(0.76f, 0.46f, 0.12f, 0.96f)
-                        : new Color(0.16f, 0.21f, 0.19f, 0.90f)));
-            float badgeW = Mathf.Round(66f * scale);
-            float badgeH = Mathf.Round(15f * scale);
-            Rect badgeRect = new Rect(panelRect.xMax - badgeW - pad, panelRect.y + ((headerH - badgeH) * 0.5f) + 2f, badgeW, badgeH);
-            GUI.color = stanceBg;
-            GUI.DrawTexture(badgeRect, _whitePixelTex);
-            GUI.color = prev;
-            GUI.Label(badgeRect, stanceText, _microCenterStyle);
-
-            float x = panelRect.x + pad;
-            float y = panelRect.y + headerH + Mathf.Round(7f * scale);
-            float innerW = panelRect.width - (pad * 2f);
-
-            float maxHp = v.MaxHealth > 0f ? v.MaxHealth : 100f;
-            Color hpColor = v.Health <= 30f
-                ? new Color(0.92f, 0.22f, 0.20f)
-                : (v.Health <= 60f ? new Color(0.86f, 0.64f, 0.20f) : new Color(0.28f, 0.78f, 0.38f));
-            DrawStatBar(x, y, innerW, rowH, "HP", v.Health / maxHp, Mathf.CeilToInt(v.Health) + "/" + Mathf.CeilToInt(maxHp), hpColor, scale);
-            y += rowH + rowGap;
-
-            Color stmColor = isStealth
-                ? new Color(0.32f, 0.78f, 0.84f)
-                : (isSprinting
-                    ? new Color(0.96f, 0.74f, 0.24f)
-                    : (v.Stamina < 20f ? new Color(0.86f, 0.36f, 0.22f) : new Color(0.34f, 0.68f, 0.86f)));
-            DrawStatBar(x, y, innerW, rowH, "STM", v.Stamina / 100f, Mathf.RoundToInt(v.Stamina) + "%", stmColor, scale);
-            y += rowH + rowGap;
-
-            DrawStatBar(x, y, innerW, rowH, "FOD", v.Hunger / 100f, Mathf.RoundToInt(v.Hunger) + "%",
-                v.Hunger < 25f ? new Color(0.94f, 0.38f, 0.20f) : new Color(0.82f, 0.64f, 0.24f), scale);
-            y += rowH + rowGap;
-
-            DrawStatBar(x, y, innerW, rowH, "H2O", v.Thirst / 100f, Mathf.RoundToInt(v.Thirst) + "%",
-                v.Thirst < 25f ? new Color(0.92f, 0.42f, 0.24f) : new Color(0.24f, 0.68f, 0.90f), scale);
-            y += rowH + rowGap;
-
-            DrawStatBar(x, y, innerW, rowH, "RAD", v.Radiation / 100f, Mathf.RoundToInt(v.Radiation) + "%",
-                v.Radiation >= 50f ? new Color(0.94f, 0.28f, 0.18f) : new Color(0.50f, 0.86f, 0.26f), scale);
-            y += rowH + Mathf.Round(5f * scale);
-
-            if (isBleeding)
-            {
-                float pulse = 0.58f + (Mathf.Sin(Time.unscaledTime * 8f) * 0.42f);
-                Rect bleedRect = new Rect(x, y, innerW, Mathf.Round(20f * scale));
-                GUI.color = new Color(0.86f, 0.12f, 0.12f, pulse);
-                GUI.DrawTexture(bleedRect, _whitePixelTex);
-                GUI.color = prev;
-                GUI.Label(bleedRect, isMobile ? "BLEEDING - TAP BND!" : "BLEEDING! PRESS [B] BANDAGE", _bleedStyle);
-            }
-            else if (isIrradiated)
-            {
-                Rect radRect = new Rect(x, y, innerW, Mathf.Round(20f * scale));
-                GUI.color = new Color(0.28f, 0.58f, 0.14f, 0.88f);
-                GUI.DrawTexture(radRect, _whitePixelTex);
-                GUI.color = prev;
-                GUI.Label(radRect, "IRRADIATED! PRESS [9] ANTIRAD", _bleedStyle);
-            }
-        }
-
-        private void DrawStatBar(float x, float y, float w, float h, string tag, float pct, string valueText, Color fillColor, float scale)
-        {
-            float tagW = Mathf.Round(34f * scale);
-            float barX = x + tagW;
-            float barW = Mathf.Max(20f, w - tagW);
-            float barH = Mathf.Max(9f, h - 2f);
-
-            Color prev = GUI.color;
-            GUI.color = new Color(0.76f, 0.82f, 0.78f, 1f);
-            GUI.Label(new Rect(x, y - 1f, tagW, h), tag, _smallBoldStyle);
-
-            // Recessed track + dark border
-            Rect trackRect = new Rect(barX, y + 1f, barW, barH);
-            GUI.color = new Color(0.18f, 0.24f, 0.21f, 0.95f);
-            GUI.DrawTexture(trackRect, _whitePixelTex);
-            GUI.color = new Color(0.03f, 0.04f, 0.05f, 0.96f);
-            GUI.DrawTexture(new Rect(barX + 1f, y + 2f, barW - 2f, barH - 2f), _whitePixelTex);
-
-            float clamped = Mathf.Clamp01(pct);
-            float fillW = (barW - 2f) * clamped;
-            if (fillW >= 1f)
-            {
-                GUI.color = fillColor;
-                GUI.DrawTexture(new Rect(barX + 1f, y + 2f, fillW, barH - 2f), _whitePixelTex);
-                GUI.color = new Color(1f, 1f, 1f, 0.22f);
-                GUI.DrawTexture(new Rect(barX + 1f, y + 2f, fillW, Mathf.Max(1f, Mathf.Round(barH * 0.25f))), _whitePixelTex);
-            }
-
-            // 25% tactical notches
-            GUI.color = new Color(0.03f, 0.04f, 0.05f, 0.42f);
-            for (int t = 1; t <= 3; t++)
-            {
-                float tx = Mathf.Round(barX + ((barW * t) * 0.25f));
-                GUI.DrawTexture(new Rect(tx, y + 2f, 1f, barH - 2f), _whitePixelTex);
-            }
-
-            GUI.color = prev;
-            GUI.Label(new Rect(barX + 4f, y - 1f, barW - 8f, h), valueText, _smallRightStyle);
-        }
-
-        private void DrawWeaponAndSurvivalBelt(float scale)
-        {
-            LocalPlayerVitalsDto v = _bootstrap.Session.LocalVitals;
-            EntityViewManager evm = _bootstrap.EntityViewManager;
-            bool isMobile = IsMobileMode;
-            float margin = Mathf.Round(12f * scale);
-
-            if (isMobile)
-            {
-                if (showConnectOverlay)
-                {
-                    return;
-                }
-
-                // Compact top-right arsenal summary on mobile so bottom touch controls stay clear.
-                float width = Mathf.Round(236f * scale);
-                float height = Mathf.Round(60f * scale);
-                float topY = Mathf.Round(48f * scale);
-                Rect rect = new Rect(Screen.width - width - margin, topY, width, height);
-                TrackHudHover(rect);
-                GUI.Box(rect, GUIContent.none, _boxStyle);
-
-                float pad = Mathf.Round(7f * scale);
-                Sprite activeIcon = GetWeaponSlotSprite(evm, v.ActiveWeaponSlot);
-                float iconSize = Mathf.Round(24f * scale);
-                if (activeIcon != null)
-                {
-                    DrawPixelSprite(new Rect(rect.x + pad, rect.y + pad, iconSize, iconSize), activeIcon, Color.white);
-                }
-
-                float textX = rect.x + pad + (activeIcon != null ? iconSize + 6f : 0f);
-                GUI.Label(new Rect(textX, rect.y + 4f, rect.xMax - textX - pad, Mathf.Round(20f * scale)), FormatWeaponInfo(in v), _headerStyle);
-                GUI.Label(
-                    new Rect(rect.x + pad, rect.y + Mathf.Round(32f * scale), rect.width - (pad * 2f), Mathf.Round(20f * scale)),
-                    string.Format("BND:{0}  MED:{1}  FOD:{2}  H2O:{3}  RAD:{4}",
-                        v.Bandages, v.Medkits, v.Rations, v.WaterBottles, v.AntiRads),
-                    _smallBoldStyle);
-                return;
-            }
-
-            // Desktop bottom-center tactical weapon hotbar + survival consumables belt
-            float maxHotbarW = Screen.width - (Mathf.Round(186f * scale) * 2f);
-            float fitScale = Mathf.Clamp(maxHotbarW / 636f, 0.72f, scale);
-
-            float padX = Mathf.Round(10f * fitScale);
-            float padY = Mathf.Round(7f * fitScale);
-            float topBarH = Mathf.Round(22f * fitScale);
-            float wpnSlotW = Mathf.Round(66f * fitScale);
-            float itemSlotW = Mathf.Round(46f * fitScale);
-            float slotH = Mathf.Round(58f * fitScale);
-            float gap = Mathf.Round(5f * fitScale);
-            float dividerGap = Mathf.Round(12f * fitScale);
-
-            float weaponsRowW = (wpnSlotW * 5f) + (gap * 4f);
-            float itemsRowW = (itemSlotW * 5f) + (gap * 4f);
-            float totalW = (padX * 2f) + weaponsRowW + dividerGap + itemsRowW;
-            float totalH = (padY * 2f) + topBarH + Mathf.Round(5f * fitScale) + slotH;
-
-            Rect panelRect = new Rect(
-                Mathf.Round((Screen.width - totalW) * 0.5f),
-                Screen.height - totalH - margin,
-                totalW,
-                totalH);
-
-            TrackHudHover(panelRect);
-            GUI.Box(panelRect, GUIContent.none, _boxStyle);
-
-            // Top weapon readout + ammo strip
-            Color prev = GUI.color;
-            GUI.color = new Color(0.10f, 0.14f, 0.12f, 0.95f);
-            GUI.DrawTexture(new Rect(panelRect.x + 2f, panelRect.y + 2f, panelRect.width - 4f, topBarH + 2f), _whitePixelTex);
-            GUI.color = new Color(0.32f, 0.42f, 0.36f, 0.65f);
-            GUI.DrawTexture(new Rect(panelRect.x + 2f, panelRect.y + topBarH + 3f, panelRect.width - 4f, 1f), _whitePixelTex);
-            GUI.color = prev;
-
-            string activeName = GetWeaponDisplayName(v.ActiveWeaponSlot);
-            string ammoReadout = FormatAmmoBadge(in v, out Color ammoColor);
-            GUI.Label(new Rect(panelRect.x + padX, panelRect.y + 2f, totalW * 0.55f, topBarH), activeName, _headerStyle);
-
-            GUI.color = ammoColor;
-            GUI.Label(new Rect(panelRect.x + (totalW * 0.45f), panelRect.y + 2f, (totalW * 0.55f) - padX, topBarH), ammoReadout, _ammoStyle);
-            GUI.color = prev;
-
-            float slotsY = panelRect.y + topBarH + Mathf.Round(8f * fitScale);
-            float curX = panelRect.x + padX;
-
-            // 5 Weapon Slots: [Q] Hatchet, [1] M1911, [2] Shotgun, [3] AK-47, [4] Sniper
-            for (int i = 0; i < 5; i++)
-            {
-                sbyte slotId = (sbyte)(i - 1);
-                bool unlocked = slotId == PlayerInputState.WeaponSlotMelee ||
-                                (slotId >= 0 && (v.UnlockedWeaponsMask & (1 << slotId)) != 0);
-                bool active = v.ActiveWeaponSlot == slotId;
-
-                Rect slotRect = new Rect(curX, slotsY, wpnSlotW, slotH);
-                string keyTag = slotId == PlayerInputState.WeaponSlotMelee ? "Q" : (slotId + 1).ToString();
-                string shortName = GetWeaponShortLabel(slotId);
-                Sprite icon = GetWeaponSlotSprite(evm, slotId);
-
-                if (DrawWeaponSlot(slotRect, keyTag, shortName, icon, unlocked, active, fitScale) && unlocked && _inputCollector != null)
-                {
-                    _inputCollector.RequestWeaponSlot(slotId);
-                }
-
-                curX += wpnSlotW + gap;
-            }
-
-            // Vertical separator between Weapons and Consumables
-            float divX = curX - gap + Mathf.Round(dividerGap * 0.5f);
-            GUI.color = new Color(0.28f, 0.38f, 0.33f, 0.80f);
-            GUI.DrawTexture(new Rect(divX, slotsY + 4f, 1f, slotH - 8f), _whitePixelTex);
-            GUI.color = prev;
-            curX = curX - gap + dividerGap;
-
-            bool isBleeding = v.RunState == SurvivorRunState.Alive && (v.StatusFlags & SurvivorStatusFlags.Bleeding) != 0;
-            bool isIrradiated = v.RunState == SurvivorRunState.Alive && (v.StatusFlags & SurvivorStatusFlags.Irradiated) != 0;
-
-            // 5 Survival Consumable Slots: [B] Bandage, [6] Medkit, [7] Ration, [8] Water, [9] AntiRad
-            DrawConsumableSlot(new Rect(curX, slotsY, itemSlotW, slotH), "B", "BND", v.Bandages, evm != null ? evm.bandageSprite : null,
-                isBleeding && v.Bandages > 0, new Color(0.95f, 0.22f, 0.22f), QuickUseSlot.Bandage, fitScale);
-            curX += itemSlotW + gap;
-
-            DrawConsumableSlot(new Rect(curX, slotsY, itemSlotW, slotH), "6", "MED", v.Medkits, evm != null ? evm.medkitSprite : null,
-                v.Health <= 45f && v.Medkits > 0, new Color(0.32f, 0.88f, 0.48f), QuickUseSlot.Medkit, fitScale);
-            curX += itemSlotW + gap;
-
-            DrawConsumableSlot(new Rect(curX, slotsY, itemSlotW, slotH), "7", "FOD", v.Rations, evm != null ? evm.rationSprite : null,
-                v.Hunger < 30f && v.Rations > 0, new Color(0.92f, 0.72f, 0.26f), QuickUseSlot.Ration, fitScale);
-            curX += itemSlotW + gap;
-
-            DrawConsumableSlot(new Rect(curX, slotsY, itemSlotW, slotH), "8", "H2O", v.WaterBottles, evm != null ? evm.waterBottleSprite : null,
-                v.Thirst < 30f && v.WaterBottles > 0, new Color(0.28f, 0.76f, 0.96f), QuickUseSlot.Water, fitScale);
-            curX += itemSlotW + gap;
-
-            DrawConsumableSlot(new Rect(curX, slotsY, itemSlotW, slotH), "9", "RAD", v.AntiRads, evm != null ? evm.antiRadSprite : null,
-                isIrradiated && v.AntiRads > 0, new Color(0.56f, 0.94f, 0.28f), QuickUseSlot.AntiRad, fitScale);
-        }
-
-        private bool DrawWeaponSlot(Rect rect, string keyTag, string shortName, Sprite icon, bool unlocked, bool active, float scale)
-        {
-            Texture2D bg = active ? _slotActiveBgTex : (unlocked ? _slotBgTex : _slotLockedBgTex);
-            GUI.DrawTexture(rect, bg, ScaleMode.StretchToFill);
-
-            Color prev = GUI.color;
-            if (active)
-            {
-                GUI.color = new Color(0.96f, 0.74f, 0.26f, 1f);
-                GUI.DrawTexture(new Rect(rect.x + 2f, rect.y + 2f, rect.width - 4f, 3f), _whitePixelTex);
-            }
-
-            // Key badge top-left
-            float badgeSz = Mathf.Round(15f * scale);
-            Rect keyRect = new Rect(rect.x + 3f, rect.y + (active ? 6f : 4f), badgeSz, badgeSz);
-            GUI.color = active
-                ? new Color(0.90f, 0.68f, 0.22f, 0.96f)
-                : (unlocked ? new Color(0.16f, 0.22f, 0.20f, 0.92f) : new Color(0.10f, 0.12f, 0.12f, 0.75f));
-            GUI.DrawTexture(keyRect, _whitePixelTex);
-            GUI.color = active ? new Color(0.06f, 0.06f, 0.04f, 1f) : (unlocked ? new Color(0.88f, 0.94f, 0.90f) : new Color(0.42f, 0.46f, 0.45f));
-            GUI.Label(keyRect, keyTag, _keyBadgeStyle);
-
-            // Weapon icon
-            if (icon != null)
-            {
-                float iconPad = Mathf.Round(6f * scale);
-                Rect iconRect = new Rect(
-                    rect.x + iconPad,
-                    rect.y + Mathf.Round(12f * scale),
-                    rect.width - (iconPad * 2f),
-                    rect.height - Mathf.Round(26f * scale));
-                Color tint = unlocked ? Color.white : new Color(0.35f, 0.40f, 0.38f, 0.30f);
-                DrawPixelSprite(iconRect, icon, tint);
-            }
-
-            // Bottom label
-            GUI.color = active
-                ? new Color(1.0f, 0.92f, 0.62f, 1f)
-                : (unlocked ? new Color(0.78f, 0.84f, 0.80f, 0.92f) : new Color(0.45f, 0.48f, 0.48f, 0.70f));
-            GUI.Label(new Rect(rect.x + 2f, rect.yMax - Mathf.Round(15f * scale), rect.width - 4f, Mathf.Round(14f * scale)),
-                unlocked ? shortName : "LOCKED", _microCenterStyle);
-            GUI.color = prev;
-
-            return Event.current.type == EventType.MouseDown && Event.current.button == 0 && rect.Contains(Event.current.mousePosition);
-        }
-
-        private void DrawConsumableSlot(Rect rect, string keyTag, string shortName, byte count, Sprite icon, bool urgentPulse, Color pulseColor, byte quickUseSlot, float scale)
-        {
-            bool hasItem = count > 0;
-            GUI.DrawTexture(rect, hasItem ? _slotBgTex : _slotLockedBgTex, ScaleMode.StretchToFill);
-
-            Color prev = GUI.color;
-            if (urgentPulse)
-            {
-                float a = 0.45f + (Mathf.Sin(Time.unscaledTime * 8f) * 0.40f);
-                GUI.color = new Color(pulseColor.r, pulseColor.g, pulseColor.b, a);
-                GUI.DrawTexture(new Rect(rect.x + 1f, rect.y + 1f, rect.width - 2f, 2f), _whitePixelTex);
-                GUI.DrawTexture(new Rect(rect.x + 1f, rect.yMax - 3f, rect.width - 2f, 2f), _whitePixelTex);
-                GUI.DrawTexture(new Rect(rect.x + 1f, rect.y + 1f, 2f, rect.height - 2f), _whitePixelTex);
-                GUI.DrawTexture(new Rect(rect.xMax - 3f, rect.y + 1f, 2f, rect.height - 2f), _whitePixelTex);
-            }
-
-            float badgeSz = Mathf.Round(14f * scale);
-            Rect keyRect = new Rect(rect.x + 3f, rect.y + 3f, badgeSz, badgeSz);
-            GUI.color = hasItem ? new Color(0.16f, 0.22f, 0.20f, 0.92f) : new Color(0.10f, 0.12f, 0.12f, 0.72f);
-            GUI.DrawTexture(keyRect, _whitePixelTex);
-            GUI.color = hasItem ? new Color(0.90f, 0.94f, 0.90f) : new Color(0.42f, 0.46f, 0.45f);
-            GUI.Label(keyRect, keyTag, _keyBadgeStyle);
-
-            if (icon != null)
-            {
-                float iconPad = Mathf.Round(8f * scale);
-                Rect iconRect = new Rect(
-                    rect.x + iconPad,
-                    rect.y + Mathf.Round(14f * scale),
-                    rect.width - (iconPad * 2f),
-                    rect.height - Mathf.Round(28f * scale));
-                DrawPixelSprite(iconRect, icon, hasItem ? Color.white : new Color(0.40f, 0.44f, 0.42f, 0.30f));
-            }
-            else
-            {
-                GUI.color = hasItem ? Color.white : new Color(0.45f, 0.48f, 0.48f, 0.65f);
-                GUI.Label(new Rect(rect.x + 2f, rect.y + Mathf.Round(18f * scale), rect.width - 4f, Mathf.Round(16f * scale)), shortName, _microCenterStyle);
-            }
-
-            GUI.color = hasItem ? new Color(0.96f, 0.92f, 0.62f, 1f) : new Color(0.45f, 0.48f, 0.48f, 0.65f);
-            GUI.Label(new Rect(rect.x + 2f, rect.yMax - Mathf.Round(15f * scale), rect.width - 4f, Mathf.Round(14f * scale)),
-                "x" + count, _microCenterStyle);
-            GUI.color = prev;
-
-            if (hasItem && _inputCollector != null &&
-                Event.current.type == EventType.MouseDown && Event.current.button == 0 &&
-                rect.Contains(Event.current.mousePosition))
-            {
-                _inputCollector.RequestQuickUse(quickUseSlot);
-            }
-        }
-
-        private static void DrawPixelSprite(Rect bounds, Sprite sprite, Color tint)
-        {
-            if (sprite == null || sprite.texture == null)
-            {
-                return;
-            }
-
-            Texture2D tex = sprite.texture;
-            Rect tr = sprite.textureRect;
-            if (tr.width <= 0f || tr.height <= 0f || tex.width <= 0 || tex.height <= 0)
-            {
-                return;
-            }
-
-            float aspect = tr.width / tr.height;
-            float drawW = bounds.width;
-            float drawH = drawW / aspect;
-            if (drawH > bounds.height)
-            {
-                drawH = bounds.height;
-                drawW = drawH * aspect;
-            }
-
-            Rect drawRect = new Rect(
-                Mathf.Round(bounds.x + ((bounds.width - drawW) * 0.5f)),
-                Mathf.Round(bounds.y + ((bounds.height - drawH) * 0.5f)),
-                Mathf.Round(drawW),
-                Mathf.Round(drawH));
-
-            Rect uv = new Rect(
-                tr.x / tex.width,
-                tr.y / tex.height,
-                tr.width / tex.width,
-                tr.height / tex.height);
-
-            Color prev = GUI.color;
-            GUI.color = tint;
-            GUI.DrawTextureWithTexCoords(drawRect, tex, uv, true);
-            GUI.color = prev;
-        }
-
-        private static Sprite GetWeaponSlotSprite(EntityViewManager evm, sbyte slot)
-        {
-            if (evm == null)
-            {
-                return null;
-            }
-
-            switch ((int)slot)
-            {
-                case PlayerInputState.WeaponSlotMelee: return evm.hatchetSprite;
-                case WeaponCatalog.SlotPistol: return evm.pistolSprite;
-                case WeaponCatalog.SlotShotgun: return evm.shotgunSprite;
-                case WeaponCatalog.SlotRifle: return evm.rifleSprite;
-                case WeaponCatalog.SlotHuntingRifle: return evm.sniperRifleSprite;
-                default: return evm.hatchetSprite;
-            }
-        }
-
-        private static string GetWeaponDisplayName(sbyte slot)
-        {
-            if (slot == PlayerInputState.WeaponSlotMelee)
-            {
-                return "SURVIVAL HATCHET  [SILENT]";
-            }
-
-            if (slot >= 0 && WeaponCatalog.TryGet(slot, out WeaponDef def))
-            {
-                return def.Name.ToUpperInvariant() + (def.Automatic ? "  [AUTO]" : "  [SEMI]");
-            }
-
-            return "SURVIVAL HATCHET";
-        }
-
-        private static string GetWeaponShortLabel(sbyte slot)
-        {
-            switch ((int)slot)
-            {
-                case PlayerInputState.WeaponSlotMelee: return "HATCHET";
-                case WeaponCatalog.SlotPistol: return "M1911";
-                case WeaponCatalog.SlotShotgun: return "SHOTGUN";
-                case WeaponCatalog.SlotRifle: return "AK-47";
-                case WeaponCatalog.SlotHuntingRifle: return "SNIPER";
-                default: return "WEAPON";
-            }
-        }
-
-        private static string FormatAmmoBadge(in LocalPlayerVitalsDto v, out Color color)
-        {
-            if (v.ActiveWeaponSlot == PlayerInputState.WeaponSlotMelee)
-            {
-                color = new Color(0.60f, 0.88f, 0.72f);
-                return "MELEE";
-            }
-
-            if (v.CurrentAmmo == 0)
-            {
-                color = new Color(1.0f, 0.34f, 0.30f);
-                return v.ReserveAmmo > 0 ? "[R] RELOAD  (0 / " + v.ReserveAmmo + ")" : "EMPTY  (0 / 0)";
-            }
-
-            color = v.CurrentAmmo <= 2 ? new Color(1.0f, 0.66f, 0.24f) : new Color(0.96f, 0.94f, 0.78f);
-            return "AMMO  " + v.CurrentAmmo + " / " + v.ReserveAmmo;
-        }
-
-        private void DrawMinimap(float scale)
-        {
-            ClientEcsSession session = _bootstrap.Session;
-            if (session == null || !session.HasWelcome || _minimapTex == null)
-            {
-                return;
-            }
-
-            bool isMobile = IsMobileMode;
-            if (isMobile && showConnectOverlay)
-            {
-                return;
-            }
-
-            float margin = Mathf.Round(12f * scale);
-            float mapSize = Mathf.Round((isMobile ? 96f : 156f) * scale);
-            float headerH = Mathf.Round(18f * scale);
-            float pad = Mathf.Round(5f * scale);
-            float boxW = mapSize + (pad * 2f);
-            float boxH = mapSize + headerH + (pad * 2f);
-
-            Rect boxRect = isMobile
-                ? new Rect(Screen.width - boxW - margin, Mathf.Round(114f * scale), boxW, boxH)
-                : new Rect(Screen.width - boxW - margin, Screen.height - boxH - margin, boxW, boxH);
-
-            TrackHudHover(boxRect);
-            GUI.Box(boxRect, GUIContent.none, _boxStyle);
-            GUI.Label(new Rect(boxRect.x + pad, boxRect.y + 2f, mapSize, headerH), isMobile ? "MAP" : "RADAR MAP [M]", _smallBoldStyle);
-
-            Rect mapRect = new Rect(boxRect.x + pad, boxRect.y + headerH + pad - 2f, mapSize, mapSize);
-            GUI.DrawTexture(mapRect, _minimapTex, ScaleMode.StretchToFill);
-
-            // Compass ticks on minimap frame
-            Color prevCompass = GUI.color;
-            GUI.color = new Color(0.95f, 0.88f, 0.56f, 0.85f);
-            float compassSz = Mathf.Round(12f * scale);
-            GUI.Label(new Rect(mapRect.x + (mapRect.width * 0.5f) - (compassSz * 0.5f), mapRect.y + 1f, compassSz, compassSz), "N", _microCenterStyle);
-            GUI.color = new Color(0.75f, 0.82f, 0.78f, 0.65f);
-            GUI.Label(new Rect(mapRect.x + (mapRect.width * 0.5f) - (compassSz * 0.5f), mapRect.yMax - compassSz - 1f, compassSz, compassSz), "S", _microCenterStyle);
-            GUI.Label(new Rect(mapRect.x + 2f, mapRect.y + (mapRect.height * 0.5f) - (compassSz * 0.5f), compassSz, compassSz), "W", _microCenterStyle);
-            GUI.Label(new Rect(mapRect.xMax - compassSz - 2f, mapRect.y + (mapRect.height * 0.5f) - (compassSz * 0.5f), compassSz, compassSz), "E", _microCenterStyle);
-            GUI.color = prevCompass;
-
-            WorldConfig cfg = session.WorldConfig;
-            float worldW = Mathf.Max(1f, cfg.WidthTiles);
-            float worldH = Mathf.Max(1f, cfg.HeightTiles);
-
-            // Remote survivor blips (sky blue)
-            session.CopyRemotePlayerPositions(_remotePlayerPositionsScratch);
-            Color prev = GUI.color;
-            GUI.color = new Color(0.45f, 0.85f, 1.0f, 0.95f);
-            float remoteDot = Mathf.Max(4f, Mathf.Round(4f * scale));
-            for (int i = 0; i < _remotePlayerPositionsScratch.Count; i++)
-            {
-                Vec2 rp = _remotePlayerPositionsScratch[i];
-                float rx = Mathf.Clamp01((rp.X - cfg.MinTileX) / worldW);
-                float ry = Mathf.Clamp01((rp.Y - cfg.MinTileY) / worldH);
-                float px = mapRect.x + (rx * mapRect.width);
-                float py = mapRect.y + ((1f - ry) * mapRect.height);
-                GUI.DrawTexture(new Rect(px - (remoteDot * 0.5f), py - (remoteDot * 0.5f), remoteDot, remoteDot), _whitePixelTex);
-            }
-
-            // Local player blip (bright pulsing green + white core)
-            if (session.TryGetLocalPlayerWorldPosition(out Vec2 lp))
-            {
-                float lx = Mathf.Clamp01((lp.X - cfg.MinTileX) / worldW);
-                float ly = Mathf.Clamp01((lp.Y - cfg.MinTileY) / worldH);
-                float px = mapRect.x + (lx * mapRect.width);
-                float py = mapRect.y + ((1f - ly) * mapRect.height);
-                float pulse = 5.5f + (Mathf.Sin(Time.unscaledTime * 6f) * 1.2f);
-                float dot = Mathf.Round(pulse * scale);
-
-                GUI.color = new Color(0.25f, 1.0f, 0.45f, 1.0f);
-                GUI.DrawTexture(new Rect(px - (dot * 0.5f), py - (dot * 0.5f), dot, dot), _whitePixelTex);
-                GUI.color = Color.white;
-                GUI.DrawTexture(new Rect(px - 1.5f, py - 1.5f, 3f, 3f), _whitePixelTex);
-            }
-
-            GUI.color = prev;
+            EnsureOverlayStyles(uiScale);
+            DrawQuickConnectPanel(uiScale);
         }
 
         private void StepMinimapGeneration()
@@ -1094,40 +1576,9 @@ namespace DyingHorizon.Client
         private float ComputeUiScale()
         {
             float minDim = Mathf.Min(Screen.width, Screen.height);
-            if (IsMobileMode)
-            {
-                return Mathf.Clamp(minDim / 420f, 0.9f, 1.30f);
-            }
-
-            return Mathf.Clamp(minDim / 720f, 0.9f, 1.25f);
-        }
-
-        private void DrawTopRightButtons(float scale)
-        {
-            bool isMobile = IsMobileMode;
-            float margin = Mathf.Round(12f * scale);
-            float btnWidth = Mathf.Round((isMobile ? 74f : 148f) * scale);
-            float mapBtnWidth = Mathf.Round((isMobile ? 54f : 68f) * scale);
-            float btnHeight = Mathf.Round((isMobile ? 32f : 28f) * scale);
-            float gap = Mathf.Round(6f * scale);
-
-            Rect netRect = new Rect(Screen.width - btnWidth - margin, margin, btnWidth, btnHeight);
-            TrackHudHover(netRect);
-            string netLabel = isMobile
-                ? (showConnectOverlay ? "Close" : "Net")
-                : (showConnectOverlay ? "[F1] Hide" : "[F1] Network");
-
-            if (GUI.Button(netRect, netLabel, _toggleButtonStyle))
-            {
-                showConnectOverlay = !showConnectOverlay;
-            }
-
-            Rect mapRect = new Rect(netRect.x - mapBtnWidth - gap, margin, mapBtnWidth, btnHeight);
-            TrackHudHover(mapRect);
-            if (GUI.Button(mapRect, showMinimap ? "[M] On" : "[M] Map", _toggleButtonStyle))
-            {
-                showMinimap = !showMinimap;
-            }
+            return IsMobileMode
+                ? Mathf.Clamp(minDim / 420f, 0.9f, 1.30f)
+                : Mathf.Clamp(minDim / 720f, 0.9f, 1.25f);
         }
 
         private void DrawQuickConnectPanel(float scale)
@@ -1140,9 +1591,13 @@ namespace DyingHorizon.Client
             float desiredWidth = Mathf.Round(340f * scale);
             float width = Mathf.Min(desiredWidth, Screen.width - (margin * 2f));
             float height = Mathf.Round((isMobile ? 228f : 204f) * scale);
-            float topOffset = Mathf.Round((isMobile ? 52f : 52f) * scale);
+            float topOffset = Mathf.Round(52f * scale);
             Rect panelRect = new Rect(Screen.width - width - margin, topOffset, width, height);
-            TrackHudHover(panelRect);
+
+            if (_inputCollector != null && Event.current.type == EventType.Repaint)
+            {
+                _inputCollector.ExternalPointerOverHud = panelRect.Contains(Event.current.mousePosition);
+            }
 
             GUI.Box(panelRect, GUIContent.none, _boxStyle);
             float pad = Mathf.Round(10f * scale);
@@ -1218,7 +1673,7 @@ namespace DyingHorizon.Client
             }
         }
 
-        private void EnsureStyles(float scale)
+        private void EnsureOverlayStyles(float scale)
         {
             int fontBucket = Mathf.RoundToInt(scale * 10f);
             if (_boxStyle != null && _lastScaledFontBucket == fontBucket)
@@ -1230,130 +1685,37 @@ namespace DyingHorizon.Client
 
             if (_panelBgTex == null)
             {
-                _panelBgTex = CreateFramedPixelTexture(
-                    new Color(0.055f, 0.072f, 0.068f, 0.92f),
-                    new Color(0.28f, 0.38f, 0.33f, 0.98f));
-                _slotBgTex = CreateFramedPixelTexture(
-                    new Color(0.08f, 0.105f, 0.10f, 0.94f),
-                    new Color(0.24f, 0.33f, 0.29f, 0.96f));
-                _slotActiveBgTex = CreateFramedPixelTexture(
-                    new Color(0.16f, 0.15f, 0.09f, 0.96f),
-                    new Color(0.92f, 0.72f, 0.28f, 1.0f));
-                _slotLockedBgTex = CreateFramedPixelTexture(
-                    new Color(0.04f, 0.05f, 0.05f, 0.80f),
-                    new Color(0.15f, 0.19f, 0.18f, 0.76f));
-                _buttonBgTex = CreateFramedPixelTexture(
-                    new Color(0.10f, 0.14f, 0.13f, 0.94f),
-                    new Color(0.32f, 0.44f, 0.38f, 0.98f));
-                _buttonHoverTex = CreateFramedPixelTexture(
-                    new Color(0.16f, 0.22f, 0.19f, 0.98f),
-                    new Color(0.86f, 0.68f, 0.28f, 1.0f));
-                _fieldBgTex = CreateFramedPixelTexture(
-                    new Color(0.03f, 0.05f, 0.05f, 0.96f),
-                    new Color(0.24f, 0.33f, 0.30f, 0.95f));
-                _whitePixelTex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-                _whitePixelTex.SetPixel(0, 0, Color.white);
-                _whitePixelTex.Apply(false, false);
+                _panelBgTex = CreateFramedPixelTexture(new Color(0.06f, 0.08f, 0.075f, 0.94f), new Color(0.30f, 0.40f, 0.34f, 0.98f));
+                _buttonBgTex = CreateFramedPixelTexture(new Color(0.10f, 0.14f, 0.13f, 0.95f), new Color(0.34f, 0.46f, 0.38f, 0.98f));
+                _buttonHoverTex = CreateFramedPixelTexture(new Color(0.16f, 0.22f, 0.19f, 0.98f), new Color(0.90f, 0.72f, 0.28f, 1.0f));
+                _fieldBgTex = CreateFramedPixelTexture(new Color(0.03f, 0.05f, 0.05f, 0.96f), new Color(0.24f, 0.33f, 0.30f, 0.95f));
             }
 
             int headerFont = Mathf.Clamp(Mathf.RoundToInt(12f * scale), 11, 18);
             int bodyFont = Mathf.Clamp(Mathf.RoundToInt(11f * scale), 10, 16);
-            int smallFont = Mathf.Clamp(Mathf.RoundToInt(10f * scale), 9, 14);
-            int microFont = Mathf.Clamp(Mathf.RoundToInt(9f * scale), 8, 12);
 
-            _boxStyle = new GUIStyle(GUI.skin.box)
-            {
-                border = new RectOffset(2, 2, 2, 2)
-            };
+            _boxStyle = new GUIStyle(GUI.skin.box) { border = new RectOffset(2, 2, 2, 2) };
             _boxStyle.normal.background = _panelBgTex;
 
-            _headerStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontStyle = FontStyle.Bold,
-                fontSize = headerFont,
-                alignment = TextAnchor.MiddleLeft
-            };
+            _headerStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = headerFont };
             _headerStyle.normal.textColor = new Color(0.95f, 0.86f, 0.56f);
 
-            _ammoStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontStyle = FontStyle.Bold,
-                fontSize = headerFont,
-                alignment = TextAnchor.MiddleRight
-            };
-            _ammoStyle.normal.textColor = Color.white;
-
-            _labelStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = bodyFont,
-                wordWrap = true
-            };
+            _labelStyle = new GUIStyle(GUI.skin.label) { fontSize = bodyFont, wordWrap = true };
             _labelStyle.normal.textColor = new Color(0.90f, 0.94f, 0.92f);
 
-            _smallBoldStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = smallFont,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleLeft
-            };
-            _smallBoldStyle.normal.textColor = Color.white;
-
-            _smallRightStyle = new GUIStyle(_smallBoldStyle)
-            {
-                alignment = TextAnchor.MiddleRight
-            };
-
-            _microCenterStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = microFont,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-            _microCenterStyle.normal.textColor = Color.white;
-
-            _keyBadgeStyle = new GUIStyle(_microCenterStyle)
-            {
-                padding = new RectOffset(0, 0, 0, 0),
-                margin = new RectOffset(0, 0, 0, 0)
-            };
-
-            _bleedStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = smallFont,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-            _bleedStyle.normal.textColor = Color.white;
-
-            _textFieldStyle = new GUIStyle(GUI.skin.textField)
-            {
-                fontSize = bodyFont,
-                border = new RectOffset(2, 2, 2, 2),
-                padding = new RectOffset(6, 6, 3, 3)
-            };
+            _textFieldStyle = new GUIStyle(GUI.skin.textField) { fontSize = bodyFont, border = new RectOffset(2, 2, 2, 2), padding = new RectOffset(6, 6, 3, 3) };
             _textFieldStyle.normal.background = _fieldBgTex;
             _textFieldStyle.focused.background = _fieldBgTex;
             _textFieldStyle.normal.textColor = new Color(0.95f, 0.97f, 0.96f);
             _textFieldStyle.focused.textColor = Color.white;
 
-            _buttonStyle = new GUIStyle(GUI.skin.button)
-            {
-                fontSize = bodyFont,
-                fontStyle = FontStyle.Bold,
-                border = new RectOffset(2, 2, 2, 2)
-            };
+            _buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = bodyFont, fontStyle = FontStyle.Bold, border = new RectOffset(2, 2, 2, 2) };
             _buttonStyle.normal.background = _buttonBgTex;
             _buttonStyle.hover.background = _buttonHoverTex;
             _buttonStyle.active.background = _buttonHoverTex;
             _buttonStyle.normal.textColor = new Color(0.94f, 0.97f, 0.94f);
             _buttonStyle.hover.textColor = Color.white;
             _buttonStyle.active.textColor = Color.white;
-
-            _toggleButtonStyle = new GUIStyle(_buttonStyle)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = smallFont
-            };
         }
 
         private static Texture2D CreateFramedPixelTexture(Color fill, Color border)
@@ -1389,19 +1751,83 @@ namespace DyingHorizon.Client
             }
         }
 
+        private static Sprite GetWeaponSlotSprite(EntityViewManager evm, sbyte slot)
+        {
+            if (evm == null)
+            {
+                return null;
+            }
+
+            switch ((int)slot)
+            {
+                case PlayerInputState.WeaponSlotMelee: return evm.hatchetSprite;
+                case WeaponCatalog.SlotPistol: return evm.pistolSprite;
+                case WeaponCatalog.SlotShotgun: return evm.shotgunSprite;
+                case WeaponCatalog.SlotRifle: return evm.rifleSprite;
+                case WeaponCatalog.SlotHuntingRifle: return evm.sniperRifleSprite;
+                default: return evm.hatchetSprite;
+            }
+        }
+
+        private static string GetWeaponDisplayName(sbyte slot)
+        {
+            if (slot == PlayerInputState.WeaponSlotMelee)
+            {
+                return "SURVIVAL HATCHET  [SILENT]";
+            }
+
+            if (slot >= 0 && WeaponCatalog.TryGet(slot, out WeaponDef def))
+            {
+                return def.Name.ToUpperInvariant() + (def.Automatic ? "  [AUTO]" : "  [SEMI]");
+            }
+
+            return "SURVIVAL HATCHET";
+        }
+
+        private static string GetWeaponShortLabel(sbyte slot)
+        {
+            switch ((int)slot)
+            {
+                case PlayerInputState.WeaponSlotMelee: return "HATCHET";
+                case WeaponCatalog.SlotPistol: return "M1911";
+                case WeaponCatalog.SlotShotgun: return "SHOTGUN";
+                case WeaponCatalog.SlotRifle: return "AK-47";
+                case WeaponCatalog.SlotHuntingRifle: return "SNIPER";
+                default: return "WEAPON";
+            }
+        }
+
+        private static string FormatAmmoBadge(in LocalPlayerVitalsDto v, out Color color)
+        {
+            if (v.ActiveWeaponSlot == PlayerInputState.WeaponSlotMelee)
+            {
+                color = new Color(0.60f, 0.88f, 0.72f);
+                return "MELEE";
+            }
+
+            if (v.CurrentAmmo == 0)
+            {
+                color = new Color(1.0f, 0.34f, 0.30f);
+                return v.ReserveAmmo > 0 ? "[R] RELOAD  (0 / " + v.ReserveAmmo + ")" : "EMPTY  (0 / 0)";
+            }
+
+            color = v.CurrentAmmo <= 2 ? new Color(1.0f, 0.66f, 0.24f) : new Color(0.96f, 0.94f, 0.78f);
+            return "AMMO  " + v.CurrentAmmo + " / " + v.ReserveAmmo;
+        }
+
         private static string FormatWeaponInfo(in LocalPlayerVitalsDto v)
         {
             if (v.ActiveWeaponSlot == PlayerInputState.WeaponSlotMelee)
             {
-                return "Survival Hatchet [MELEE - SILENT]";
+                return "Hatchet [MELEE]";
             }
 
             if (v.ActiveWeaponSlot >= 0 && WeaponCatalog.TryGet(v.ActiveWeaponSlot, out WeaponDef def))
             {
-                return def.Name + "  [" + v.CurrentAmmo + " / " + v.ReserveAmmo + "]";
+                return def.Name + " [" + v.CurrentAmmo + "/" + v.ReserveAmmo + "]";
             }
 
-            return "Survival Hatchet [MELEE]";
+            return "Hatchet [MELEE]";
         }
     }
 }

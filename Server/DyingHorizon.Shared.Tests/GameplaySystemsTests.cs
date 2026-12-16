@@ -103,7 +103,7 @@ namespace DyingHorizon.Shared.Tests
         [Fact]
         public void PlayerMovementSystem_SprintBoostsSpeedDrainsStaminaAndMatchesClientPrediction()
         {
-            var cfg = WorldConfig.Default;
+            var cfg = new WorldConfig(2026, 16, 16);
             var gen = new WorldGenerator(cfg);
             var collision = new WorldCollision(gen);
             var movement = new PlayerMovementSystem(collision);
@@ -189,7 +189,7 @@ namespace DyingHorizon.Shared.Tests
             Vec2 mutantPos = spawnPos + (aimDir * 2.0f);
             Entity mutant = SpawnTestMutant(world, MutantKind.Walker, mutantPos);
             float initialMutantHp = world.Get<HealthData>(mutant).Current;
-            Assert.Equal(65f, initialMutantHp);
+            Assert.Equal(50f, initialMutantHp);
 
             spatial.Update(world, dt);
 
@@ -299,7 +299,7 @@ namespace DyingHorizon.Shared.Tests
             Assert.Equal(12, world.Get<WeaponInventory>(player).Ammo0);
             Assert.Contains(world.FrameEvents, e => e.Type == CombatEventType.MeleeSwing);
             Assert.DoesNotContain(world.FrameEvents, e => e.Type == CombatEventType.ShotFired);
-            Assert.Equal(65f - WeaponCombatSystem.MeleeDamage, world.Get<HealthData>(closeWalker).Current, 2);
+            Assert.Equal(50f - WeaponCombatSystem.MeleeDamage, world.Get<HealthData>(closeWalker).Current, 2);
             Assert.True(Vec2.Distance(closeStart, world.Get<Transform2D>(closeWalker).Position) >= 0.30f);
 
             // Distant walker (outside 10-tile visual radius, inside 16-tile gunshot radius) ignores silent melee.
@@ -358,7 +358,7 @@ namespace DyingHorizon.Shared.Tests
         [Fact]
         public void MutantAISystem_GunshotNoiseAlertRunnerBurstSprintAndBleeding()
         {
-            var cfg = WorldConfig.Default;
+            var cfg = new WorldConfig(2026, 16, 16);
             var gen = new WorldGenerator(cfg);
             var collision = new WorldCollision(gen);
             var spatial = new SpatialIndexSystem();
@@ -380,25 +380,25 @@ namespace DyingHorizon.Shared.Tests
             MutantAI.GetStats(MutantKind.MilitaryZombie, out float mHp, out _, out float mSpd, out float mAggro, out float mDmg, out float mRad);
             MutantAI.GetStats(MutantKind.IrradiatedBrute, out float bHp, out _, out float bSpd, out float bAggro, out float bDmg, out float bRad);
 
-            Assert.Equal(65f, wHp); Assert.Equal(1.85f, wSpd); Assert.Equal(10f, wAggro); Assert.Equal(12f, wDmg); Assert.Equal(0f, wRad);
-            Assert.Equal(45f, rHp); Assert.Equal(3.55f, rSpd); Assert.Equal(13f, rAggro); Assert.Equal(10f, rDmg); Assert.Equal(0f, rRad);
-            Assert.Equal(135f, mHp); Assert.Equal(2.25f, mSpd); Assert.Equal(12f, mAggro); Assert.Equal(18f, mDmg); Assert.Equal(0f, mRad);
-            Assert.Equal(240f, bHp); Assert.Equal(2.05f, bSpd); Assert.Equal(13f, bAggro); Assert.Equal(28f, bDmg); Assert.Equal(22f, bRad);
-            Assert.Equal(1.5f, MutantAI.GetPatrolSpeed(MutantKind.Runner));
+            Assert.Equal(50f, wHp); Assert.Equal(1.10f, wSpd); Assert.Equal(8.5f, wAggro); Assert.Equal(7f, wDmg); Assert.Equal(0f, wRad);
+            Assert.Equal(35f, rHp); Assert.Equal(1.85f, rSpd); Assert.Equal(10f, rAggro); Assert.Equal(6f, rDmg); Assert.Equal(0f, rRad);
+            Assert.Equal(95f, mHp); Assert.Equal(1.30f, mSpd); Assert.Equal(9.5f, mAggro); Assert.Equal(11f, mDmg); Assert.Equal(0f, mRad);
+            Assert.Equal(165f, bHp); Assert.Equal(1.15f, bSpd); Assert.Equal(10f, bAggro); Assert.Equal(16f, bDmg); Assert.Equal(12f, bRad);
+            Assert.Equal(0.90f, MutantAI.GetPatrolSpeed(MutantKind.Runner));
 
-            // Keep all enemy speeds below player walk speed and attack cooldowns bounded.
-            Assert.True(wSpd < PlayerMovementSystem.DefaultMoveSpeed);
-            Assert.True(rSpd < PlayerMovementSystem.DefaultMoveSpeed);
-            Assert.True(mSpd < PlayerMovementSystem.DefaultMoveSpeed);
-            Assert.True(bSpd < PlayerMovementSystem.DefaultMoveSpeed);
-            Assert.True(MutantAI.GetAttackCooldown(MutantKind.Walker) >= 1.6f);
-            Assert.True(MutantAI.GetAttackCooldown(MutantKind.Runner) >= 1.45f);
-            Assert.True(MutantAI.GetAttackCooldown(MutantKind.MilitaryZombie) >= 1.8f);
-            Assert.True(MutantAI.GetAttackCooldown(MutantKind.IrradiatedBrute) >= 2.1f);
+            // Keep all enemy speeds below player stealth speed and attack cooldowns generous.
+            Assert.True(wSpd < PlayerMovementSystem.StealthMoveSpeed);
+            Assert.True(rSpd < PlayerMovementSystem.StealthMoveSpeed);
+            Assert.True(mSpd < PlayerMovementSystem.StealthMoveSpeed);
+            Assert.True(bSpd < PlayerMovementSystem.StealthMoveSpeed);
+            Assert.True(MutantAI.GetAttackCooldown(MutantKind.Walker) >= 2.0f);
+            Assert.True(MutantAI.GetAttackCooldown(MutantKind.Runner) >= 1.85f);
+            Assert.True(MutantAI.GetAttackCooldown(MutantKind.MilitaryZombie) >= 2.1f);
+            Assert.True(MutantAI.GetAttackCooldown(MutantKind.IrradiatedBrute) >= 2.4f);
 
-            // Place a Runner outside visual aggro (13) but inside gunshot alert radius (16).
+            // Place a Runner outside visual aggro (10) but inside gunshot alert radius (16).
             Entity player = SpawnTestPlayer(world, new Vec2(4f, 8f), 1u);
-            Entity runner = SpawnTestMutant(world, MutantKind.Runner, new Vec2(18.5f, 8f));
+            Entity runner = SpawnTestMutant(world, MutantKind.Runner, new Vec2(16.5f, 8f));
             Vec2 runnerStart = world.Get<Transform2D>(runner).Position;
 
             world.Get<PlayerInputState>(player).AimDirection = Vec2.Right;
@@ -409,17 +409,18 @@ namespace DyingHorizon.Shared.Tests
 
             Assert.True(world.Get<MutantAI>(runner).HasInvestigateTarget);
             float sprintDist = Vec2.Distance(runnerStart, world.Get<Transform2D>(runner).Position);
-            Assert.Equal(3.55f * dt, sprintDist, 2);
+            Assert.Equal(1.85f * dt, sprintDist, 2);
 
             Entity brute = SpawnTestMutant(world, MutantKind.IrradiatedBrute, new Vec2(4.6f, 8f));
             world.Get<MutantAI>(brute).BleedChance = 1.0f;
+            world.Get<SurvivorVitals>(player).Radiation = 5f;
             world.ClearFrameEvents();
             spatial.Update(world, dt);
             mutantSys.Update(world, dt);
 
             SurvivorVitals vitals = world.Get<SurvivorVitals>(player);
-            Assert.Equal(100f - 28f, vitals.Health, 2);
-            Assert.Equal(22f, vitals.Radiation, 2);
+            Assert.Equal(100f - 16f, vitals.Health, 2);
+            Assert.Equal(17f, vitals.Radiation, 2);
             Assert.True(vitals.IsBleeding);
             Assert.True(vitals.IsIrradiated);
         }
@@ -437,9 +438,9 @@ namespace DyingHorizon.Shared.Tests
 
             Entity player = SpawnTestPlayer(world, spawns[0], 1u);
             SurvivorInventory starter = world.Get<SurvivorInventory>(player);
-            Assert.Equal(1, starter.Bandages);
-            Assert.Equal(1, starter.WaterBottles);
-            Assert.Equal(1, starter.Rations);
+            Assert.Equal(2, starter.Bandages);
+            Assert.Equal(2, starter.WaterBottles);
+            Assert.Equal(2, starter.Rations);
 
             ref SurvivorVitals v = ref world.Get<SurvivorVitals>(player);
             v.StatusFlags |= SurvivorStatusFlags.Bleeding;
@@ -447,9 +448,9 @@ namespace DyingHorizon.Shared.Tests
             vitalsSys.Update(world, dt);
 
             Assert.Equal(100f - (SurvivalVitalsSystem.BleedingDamagePerSec * dt), world.Get<SurvivorVitals>(player).Health, 3);
-            Assert.Equal(100f - (0.5f * dt), world.Get<SurvivorVitals>(player).Hunger, 3);
-            Assert.Equal(100f - (0.8f * dt), world.Get<SurvivorVitals>(player).Thirst, 3);
-            Assert.Equal(10f - (1.0f * dt), world.Get<SurvivorVitals>(player).Radiation, 3);
+            Assert.Equal(100f - (SurvivalVitalsSystem.HungerDrainPerSec * dt), world.Get<SurvivorVitals>(player).Hunger, 3);
+            Assert.Equal(100f - (SurvivalVitalsSystem.ThirstDrainPerSec * dt), world.Get<SurvivorVitals>(player).Thirst, 3);
+            Assert.Equal(10f - (SurvivalVitalsSystem.SafeAirRadDecayPerSec * dt), world.Get<SurvivorVitals>(player).Radiation, 3);
             Assert.True(world.WorldTimeOfDay > EcsWorld.InitialWorldTimeOfDay);
 
             world.Get<SurvivorVitals>(player).Health = 60f;
@@ -458,7 +459,7 @@ namespace DyingHorizon.Shared.Tests
             vitalsSys.Update(world, 0.1f);
             Assert.False(world.Get<SurvivorVitals>(player).IsBleeding);
             Assert.Equal(75f, world.Get<SurvivorVitals>(player).Health, 2);
-            Assert.Equal(0, world.Get<SurvivorInventory>(player).Bandages);
+            Assert.Equal(1, world.Get<SurvivorInventory>(player).Bandages);
             Assert.Contains(world.FrameEvents, e => e.Type == CombatEventType.ItemUsed && e.SubType == QuickUseSlot.Bandage);
 
             world.Get<SurvivorInventory>(player).Medkits = 1;
@@ -476,7 +477,7 @@ namespace DyingHorizon.Shared.Tests
             vitalsSys.Update(world, 0.05f);
             Assert.InRange(world.Get<SurvivorVitals>(player).Hunger, 84.9f, 85.1f);
             Assert.Equal(85f, world.Get<SurvivorVitals>(player).Health, 2);
-            Assert.Equal(0, world.Get<SurvivorInventory>(player).Rations);
+            Assert.Equal(1, world.Get<SurvivorInventory>(player).Rations);
 
             world.Get<SurvivorVitals>(player).Thirst = 30f;
             world.Get<SurvivorVitals>(player).Stamina = 50f;
@@ -484,7 +485,7 @@ namespace DyingHorizon.Shared.Tests
             vitalsSys.Update(world, 0.05f);
             Assert.InRange(world.Get<SurvivorVitals>(player).Thirst, 79.9f, 80.1f);
             Assert.Equal(65f, world.Get<SurvivorVitals>(player).Stamina, 2);
-            Assert.Equal(0, world.Get<SurvivorInventory>(player).WaterBottles);
+            Assert.Equal(1, world.Get<SurvivorInventory>(player).WaterBottles);
 
             world.Get<SurvivorInventory>(player).AntiRads = 1;
             world.Get<SurvivorVitals>(player).Radiation = 60f;
@@ -563,11 +564,11 @@ namespace DyingHorizon.Shared.Tests
             Assert.Equal(2, inv.ResourcesCollected);
             Assert.True(inv.HasWeapon(WeaponCatalog.SlotHuntingRifle));
             Assert.Equal((sbyte)WeaponCatalog.SlotHuntingRifle, world.Get<WeaponInventory>(player).ActiveSlot);
-            Assert.Equal(2, inv.Bandages);
-            Assert.Equal(1, inv.Medkits);
-            Assert.Equal(2, inv.Rations);
-            Assert.Equal(2, inv.WaterBottles);
-            Assert.Equal(1, inv.AntiRads);
+            Assert.Equal(3, inv.Bandages);
+            Assert.Equal(2, inv.Medkits);
+            Assert.Equal(3, inv.Rations);
+            Assert.Equal(3, inv.WaterBottles);
+            Assert.Equal(2, inv.AntiRads);
             Assert.Equal(7, world.FrameEvents.Count(e => e.Type == CombatEventType.PickupCollected));
 
             // Auto-consume when backpack is at carry cap and the stat is low.
@@ -617,7 +618,7 @@ namespace DyingHorizon.Shared.Tests
         [Fact]
         public void MutantAISystem_ObstacleAvoidanceAndDeadMutantRespawn()
         {
-            var cfg = WorldConfig.Default;
+            var cfg = new WorldConfig(2026, 16, 16);
             var gen = new WorldGenerator(cfg);
             var collision = new WorldCollision(gen);
             var spatial = new SpatialIndexSystem();
@@ -651,7 +652,7 @@ namespace DyingHorizon.Shared.Tests
 
             bool avoided = false;
             float maxLateralDeviation = 0f;
-            for (int tick = 0; tick < 80; tick++)
+            for (int tick = 0; tick < 130; tick++)
             {
                 spatial.Update(world, dt);
                 mutantSys.Update(world, dt);
@@ -745,7 +746,7 @@ namespace DyingHorizon.Shared.Tests
         [Fact]
         public void Stealth_HalvesSpeedCancelsSprintAndShrinksMutantDetection()
         {
-            var cfg = WorldConfig.Default;
+            var cfg = new WorldConfig(2026, 16, 16);
             var gen = new WorldGenerator(cfg);
             var collision = new WorldCollision(gen);
             var spatial = new SpatialIndexSystem();
@@ -795,6 +796,130 @@ namespace DyingHorizon.Shared.Tests
             spatial.Update(world, dt);
             mutantSys.Update(world, dt);
             Assert.True(world.Get<Transform2D>(walker).Position.X < walkerBefore.X);
+        }
+
+        [Fact]
+        public void Stealth_BehindTreeBlocksMutantSightEvenAtCloseRange()
+        {
+            var cfg = new WorldConfig(2026, 16, 16);
+            var gen = new WorldGenerator(cfg);
+            var collision = new WorldCollision(gen);
+            var spatial = new SpatialIndexSystem();
+            var movement = new PlayerMovementSystem(collision);
+            var mutantSys = new MutantAISystem(collision);
+            var world = new EcsWorld(isServer: true, rngSeed: 99);
+            const float dt = 0.05f;
+
+            var tiles = new TileData[cfg.ChunkSize * cfg.ChunkSize];
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                tiles[i] = new TileData(BiomeType.CoastalGrass, TileType.CoastalGrass, TileFlags.None, 0);
+            }
+
+            var pineTree = new StaticPropPlacement(
+                PropKind.CoastalPine,
+                new Vec2(8.0f, 8.0f),
+                new Vec2(0.28f, 0.24f),
+                new Vec2(0f, -0.35f),
+                isSolid: true,
+                hasCanopy: true);
+
+            collision.PreloadChunk(new WorldChunk(
+                8, 8, cfg.ChunkSize, 0, 0, tiles,
+                new StaticPropPlacement[] { pineTree },
+                Array.Empty<ChunkSpawnAnchor>()));
+
+            Vec2 runnerPos = new Vec2(5.5f, 8.0f);
+            Vec2 behindTreePos = new Vec2(9.1f, 8.2f);
+
+            Entity player = SpawnTestPlayer(world, behindTreePos, 1u);
+            Entity runner = SpawnTestMutant(world, MutantKind.Runner, runnerPos);
+            world.Get<MutantAI>(runner).PatrolWaitTimer = 10.0f;
+
+            Assert.True(collision.IsConcealedByCover(behindTreePos));
+            Assert.True(collision.IsLineBlockedByCover(runnerPos, behindTreePos));
+
+            // Holding Shift behind the tree hides the player from the nearby Runner.
+            world.Get<PlayerInputState>(player).ActionFlags = ActionFlags.Stealth;
+            for (int tick = 0; tick < 10; tick++)
+            {
+                movement.Update(world, dt);
+                spatial.Update(world, dt);
+                mutantSys.Update(world, dt);
+            }
+
+            Assert.Equal(runnerPos.X, world.Get<Transform2D>(runner).Position.X, 4);
+
+            // Releasing Shift lets the Runner spot and start moving toward the player.
+            world.Get<PlayerInputState>(player).ActionFlags = ActionFlags.None;
+            movement.Update(world, dt);
+            spatial.Update(world, dt);
+            mutantSys.Update(world, dt);
+            Assert.True(world.Get<Transform2D>(runner).Position.X > runnerPos.X);
+        }
+
+        [Fact]
+        public void MutantAISystem_KillMilestonesPauseRespawnsWithBreatherCooldown()
+        {
+            var cfg = new WorldConfig(2026, 16, 16);
+            var gen = new WorldGenerator(cfg);
+            var collision = new WorldCollision(gen);
+            var mutantSys = new MutantAISystem(collision);
+            var world = new EcsWorld(isServer: true, rngSeed: 123);
+            const float dt = 0.5f;
+
+            Assert.True(ProjectileSystem.MutantRespawnSeconds >= 40.0f);
+            Assert.Equal(0f, MutantAISystem.GetBreatherCooldownSeconds(4));
+            Assert.Equal(25f, MutantAISystem.GetBreatherCooldownSeconds(5));
+            Assert.Equal(40f, MutantAISystem.GetBreatherCooldownSeconds(10));
+            Assert.Equal(70f, MutantAISystem.GetBreatherCooldownSeconds(20));
+
+            var tiles = new TileData[cfg.ChunkSize * cfg.ChunkSize];
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                tiles[i] = new TileData(BiomeType.CoastalBeach, TileType.Sand, TileFlags.None, 0);
+            }
+            collision.PreloadChunk(new WorldChunk(8, 8, cfg.ChunkSize, 0, 0, tiles, Array.Empty<StaticPropPlacement>(), Array.Empty<ChunkSpawnAnchor>()));
+
+            Vec2 zonePos = new Vec2(8.0f, 8.0f);
+            Entity deadMutant = SpawnTestMutant(world, MutantKind.Walker, zonePos);
+            ref MutantAI ai = ref world.Get<MutantAI>(deadMutant);
+            ai.IsDead = true;
+            ai.RespawnTimer = 1.0f;
+
+            // Simulate 5 mutant kills in the area to trigger the breather cooldown (25s).
+            for (int k = 0; k < 5; k++)
+            {
+                world.FrameEvents.Add(new CombatEvent
+                {
+                    Type = CombatEventType.EntityDied,
+                    SourceNetId = 1u,
+                    TargetNetId = (uint)(100 + k),
+                    Position = zonePos,
+                    SubType = (byte)EntityKind.Mutant
+                });
+            }
+
+            mutantSys.Update(world, dt);
+            world.ClearFrameEvents();
+
+            Assert.Equal(5, mutantSys.RecentKillCount);
+            Assert.Equal(1, mutantSys.ActiveBreatherZoneCount);
+
+            // During the 25s breather window, the dead mutant stays dead instead of immediately respawning.
+            for (int i = 0; i < 40; i++) // 20s elapsed
+            {
+                mutantSys.Update(world, dt);
+            }
+            Assert.True(world.Get<MutantAI>(deadMutant).IsDead);
+
+            // After the breather expires, the remaining 1.0s respawn timer completes normally.
+            for (int i = 0; i < 20; i++) // +10s elapsed (30s total)
+            {
+                mutantSys.Update(world, dt);
+            }
+            Assert.False(world.Get<MutantAI>(deadMutant).IsDead);
+            Assert.Equal(0, mutantSys.ActiveBreatherZoneCount);
         }
 
         private static Entity SpawnLoot(EcsWorld world, LootKind kind, byte subType, int amount, Vec2 pos)

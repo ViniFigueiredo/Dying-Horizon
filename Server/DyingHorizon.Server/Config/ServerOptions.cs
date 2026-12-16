@@ -24,8 +24,8 @@ public sealed class ServerOptions
     public float AoiExitHysteresis { get; set; } = DefaultAoiHysteresis;
     public float CombatEventRadius { get; set; } = DefaultCombatEventRadius;
     public bool PvpEnabled { get; set; } = false;
-    public int MaxMutantEntities { get; set; } = 800;
-    public int MaxLootEntities { get; set; } = 600;
+    public int MaxMutantEntities { get; set; } = 260;
+    public int MaxLootEntities { get; set; } = 900;
     public string Version { get; set; } = "1.0.0";
     public string PwaRootPath { get; set; } = DefaultPwaRootPath;
     public string AllowedOrigins { get; set; } = DefaultAllowedOrigins;

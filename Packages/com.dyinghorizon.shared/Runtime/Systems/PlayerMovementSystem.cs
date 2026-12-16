@@ -34,13 +34,11 @@ namespace DyingHorizon.Shared.Systems
 
             for (int i = 0; i < playerIds.Length; i++)
             {
-                Entity entity = world.GetEntityById(playerIds[i]);
-                if (!entity.IsValid)
+                Entity player = world.GetEntityById(playerIds[i]);
+                if (player.IsValid)
                 {
-                    continue;
+                    StepSinglePlayer(world, player, dt);
                 }
-
-                StepSinglePlayer(world, entity, dt);
             }
         }
 
@@ -62,27 +60,12 @@ namespace DyingHorizon.Shared.Systems
                 ref SurvivorVitals vitals = ref world.Get<SurvivorVitals>(playerEntity);
                 if (!vitals.IsAlive)
                 {
-                    vitals.StatusFlags = (byte)(vitals.StatusFlags & ~(SurvivorStatusFlags.Sprinting | SurvivorStatusFlags.Stealth));
-                    if (world.Has<Velocity2D>(playerEntity))
-                    {
-                        world.Get<Velocity2D>(playerEntity).Value = Vec2.Zero;
-                    }
-
-                    if (world.Has<FacingState>(playerEntity))
-                    {
-                        world.Get<FacingState>(playerEntity).IsMoving = false;
-                    }
-
+                    StopDeadPlayer(world, playerEntity, ref vitals);
                     return;
                 }
             }
 
-            float radius = DefaultPlayerRadius;
-            if (world.TryGet(playerEntity, out Collider2DData col) && col.Radius > 0f)
-            {
-                radius = col.Radius;
-            }
-
+            float radius = GetPlayerColliderRadius(world, playerEntity);
             Velocity2D velocity = world.TryGet(playerEntity, out Velocity2D existingVel) ? existingVel : default;
             FacingState facing = world.TryGet(playerEntity, out FacingState existingFace)
                 ? existingFace
@@ -109,7 +92,7 @@ namespace DyingHorizon.Shared.Systems
             }
         }
 
-        // Shared by server simulation and client prediction so sprint velocity and stamina stay in sync.
+        // Shared by server simulation and client prediction so movement and stamina stay identical.
         public static void StepSinglePlayer(
             WorldCollision collision,
             ref Transform2D transform,
@@ -121,52 +104,16 @@ namespace DyingHorizon.Shared.Systems
             float dt,
             float moveSpeed = DefaultMoveSpeed)
         {
-            Vec2 clampedInput = input.MoveInput.ClampMagnitude(1.0f);
-            bool isMoving = clampedInput.SqrMagnitude > 0.0025f;
-            bool wantsStealth = (input.ActionFlags & ActionFlags.Stealth) != 0;
-            bool wantsSprint = !wantsStealth && (input.ActionFlags & ActionFlags.Sprint) != 0;
-            bool wasSprinting = (vitals.StatusFlags & SurvivorStatusFlags.Sprinting) != 0;
+            Vec2 moveDirection = input.MoveInput.ClampMagnitude(1.0f);
+            bool isMoving = moveDirection.SqrMagnitude > 0.0025f;
+            bool isStealth = (input.ActionFlags & ActionFlags.Stealth) != 0;
+            bool wantsSprint = !isStealth && (input.ActionFlags & ActionFlags.Sprint) != 0;
 
-            bool isSprinting = wantsSprint && isMoving && (wasSprinting
-                ? vitals.Stamina > 0.01f
-                : vitals.Stamina > SprintMinStamina);
+            bool isSprinting = UpdatePostureAndStamina(ref vitals, isMoving, isStealth, wantsSprint, dt);
+            float effectiveSpeed = CalculateEffectiveSpeed(moveSpeed, isStealth, isSprinting);
 
-            if (wantsStealth)
-            {
-                vitals.StatusFlags |= SurvivorStatusFlags.Stealth;
-            }
-            else
-            {
-                vitals.StatusFlags = (byte)(vitals.StatusFlags & ~SurvivorStatusFlags.Stealth);
-            }
-
-            if (isSprinting)
-            {
-                vitals.Stamina = MathF.Max(0f, vitals.Stamina - (SprintStaminaDrainPerSec * dt));
-                vitals.StatusFlags |= SurvivorStatusFlags.Sprinting;
-            }
-            else
-            {
-                vitals.StatusFlags = (byte)(vitals.StatusFlags & ~SurvivorStatusFlags.Sprinting);
-                float regenMult = 1.0f;
-                if (vitals.Hunger < 25f) regenMult *= 0.5f;
-                if (vitals.Thirst < 25f) regenMult *= 0.5f;
-                vitals.Stamina = MathF.Min(100f, vitals.Stamina + (StaminaRegenPerSec * regenMult * dt));
-            }
-
-            float speedMultiplier = 1.0f;
-            if (wantsStealth)
-            {
-                speedMultiplier = StealthMoveSpeed / DefaultMoveSpeed;
-            }
-            else if (isSprinting)
-            {
-                speedMultiplier = SprintMoveSpeed / DefaultMoveSpeed;
-            }
-
-            float effectiveSpeed = moveSpeed * speedMultiplier;
-
-            StepMovementCore(collision, ref transform, ref velocity, ref facing, clampedInput, input.AimDirection, colliderRadius, dt, effectiveSpeed);
+            MoveWithCollision(collision, ref transform, ref velocity, moveDirection, effectiveSpeed, colliderRadius, dt);
+            UpdateAimAndFacing(ref transform, ref facing, moveDirection, input.AimDirection, isMoving);
         }
 
         public static void StepSinglePlayer(
@@ -179,48 +126,89 @@ namespace DyingHorizon.Shared.Systems
             float dt,
             float moveSpeed = DefaultMoveSpeed)
         {
-            Vec2 clampedInput = input.MoveInput.ClampMagnitude(1.0f);
-            bool isMoving = clampedInput.SqrMagnitude > 0.0025f;
-            bool wantsStealth = (input.ActionFlags & ActionFlags.Stealth) != 0;
-            bool wantsSprint = !wantsStealth && (input.ActionFlags & ActionFlags.Sprint) != 0;
+            Vec2 moveDirection = input.MoveInput.ClampMagnitude(1.0f);
+            bool isMoving = moveDirection.SqrMagnitude > 0.0025f;
+            bool isStealth = (input.ActionFlags & ActionFlags.Stealth) != 0;
+            bool isSprinting = !isStealth && isMoving && (input.ActionFlags & ActionFlags.Sprint) != 0;
 
-            float speedMultiplier = 1.0f;
-            if (wantsStealth)
-            {
-                speedMultiplier = StealthMoveSpeed / DefaultMoveSpeed;
-            }
-            else if (wantsSprint && isMoving)
-            {
-                speedMultiplier = SprintMoveSpeed / DefaultMoveSpeed;
-            }
+            float effectiveSpeed = CalculateEffectiveSpeed(moveSpeed, isStealth, isSprinting);
 
-            float effectiveSpeed = moveSpeed * speedMultiplier;
-
-            StepMovementCore(collision, ref transform, ref velocity, ref facing, clampedInput, input.AimDirection, colliderRadius, dt, effectiveSpeed);
+            MoveWithCollision(collision, ref transform, ref velocity, moveDirection, effectiveSpeed, colliderRadius, dt);
+            UpdateAimAndFacing(ref transform, ref facing, moveDirection, input.AimDirection, isMoving);
         }
 
-        private static void StepMovementCore(
+        private static bool UpdatePostureAndStamina(
+            ref SurvivorVitals vitals,
+            bool isMoving,
+            bool isStealth,
+            bool wantsSprint,
+            float dt)
+        {
+            SetFlag(ref vitals.StatusFlags, SurvivorStatusFlags.Stealth, isStealth);
+
+            bool wasSprinting = (vitals.StatusFlags & SurvivorStatusFlags.Sprinting) != 0;
+            float requiredStamina = wasSprinting ? 0.01f : SprintMinStamina;
+            bool isSprinting = wantsSprint && isMoving && vitals.Stamina > requiredStamina;
+
+            SetFlag(ref vitals.StatusFlags, SurvivorStatusFlags.Sprinting, isSprinting);
+
+            if (isSprinting)
+            {
+                vitals.Stamina = MathF.Max(0f, vitals.Stamina - (SprintStaminaDrainPerSec * dt));
+            }
+            else
+            {
+                float regenRate = StaminaRegenPerSec;
+                if (vitals.Hunger < 25f) regenRate *= 0.5f;
+                if (vitals.Thirst < 25f) regenRate *= 0.5f;
+                vitals.Stamina = MathF.Min(100f, vitals.Stamina + (regenRate * dt));
+            }
+
+            return isSprinting;
+        }
+
+        private static float CalculateEffectiveSpeed(float baseSpeed, bool isStealth, bool isSprinting)
+        {
+            if (isStealth)
+            {
+                return baseSpeed * (StealthMoveSpeed / DefaultMoveSpeed);
+            }
+
+            if (isSprinting)
+            {
+                return baseSpeed * (SprintMoveSpeed / DefaultMoveSpeed);
+            }
+
+            return baseSpeed;
+        }
+
+        private static void MoveWithCollision(
             WorldCollision collision,
             ref Transform2D transform,
             ref Velocity2D velocity,
-            ref FacingState facing,
-            Vec2 clampedInput,
-            Vec2 aimDirection,
+            Vec2 moveDirection,
+            float speed,
             float colliderRadius,
-            float dt,
-            float effectiveSpeed)
+            float dt)
         {
-            Vec2 desiredVelocity = clampedInput * effectiveSpeed;
             Vec2 startPos = transform.Position;
-            Vec2 desiredPos = startPos + (desiredVelocity * dt);
+            Vec2 desiredPos = startPos + (moveDirection * (speed * dt));
 
-            Vec2 resolvedPos = collision != null
+            Vec2 finalPos = collision != null
                 ? collision.ResolveCircleMovement(startPos, desiredPos, colliderRadius)
                 : desiredPos;
 
-            transform.Position = resolvedPos;
-            velocity.Value = dt > 1e-6f ? (resolvedPos - startPos) / dt : Vec2.Zero;
+            transform.Position = finalPos;
+            velocity.Value = dt > 1e-6f ? (finalPos - startPos) / dt : Vec2.Zero;
+        }
 
+        private static void UpdateAimAndFacing(
+            ref Transform2D transform,
+            ref FacingState facing,
+            Vec2 moveDirection,
+            Vec2 aimDirection,
+            bool isMoving)
+        {
             if (aimDirection.SqrMagnitude > 1e-4f)
             {
                 facing.AimDirection = aimDirection.Normalized;
@@ -231,15 +219,53 @@ namespace DyingHorizon.Shared.Systems
             }
 
             transform.RotationRad = facing.AimDirection.ToAngle();
-            facing.IsMoving = clampedInput.SqrMagnitude > 0.0025f;
+            facing.IsMoving = isMoving;
 
             if (MathF.Abs(facing.AimDirection.X) > 0.05f)
             {
                 facing.FlipX = facing.AimDirection.X < 0f;
             }
-            else if (MathF.Abs(clampedInput.X) > 0.05f)
+            else if (MathF.Abs(moveDirection.X) > 0.05f)
             {
-                facing.FlipX = clampedInput.X < 0f;
+                facing.FlipX = moveDirection.X < 0f;
+            }
+        }
+
+        private static void StopDeadPlayer(EcsWorld world, Entity playerEntity, ref SurvivorVitals vitals)
+        {
+            SetFlag(ref vitals.StatusFlags, SurvivorStatusFlags.Sprinting, false);
+            SetFlag(ref vitals.StatusFlags, SurvivorStatusFlags.Stealth, false);
+
+            if (world.Has<Velocity2D>(playerEntity))
+            {
+                world.Get<Velocity2D>(playerEntity).Value = Vec2.Zero;
+            }
+
+            if (world.Has<FacingState>(playerEntity))
+            {
+                world.Get<FacingState>(playerEntity).IsMoving = false;
+            }
+        }
+
+        private static float GetPlayerColliderRadius(EcsWorld world, Entity playerEntity)
+        {
+            if (world.TryGet(playerEntity, out Collider2DData col) && col.Radius > 0f)
+            {
+                return col.Radius;
+            }
+
+            return DefaultPlayerRadius;
+        }
+
+        private static void SetFlag(ref byte flags, byte bit, bool enabled)
+        {
+            if (enabled)
+            {
+                flags |= bit;
+            }
+            else
+            {
+                flags = (byte)(flags & ~bit);
             }
         }
     }

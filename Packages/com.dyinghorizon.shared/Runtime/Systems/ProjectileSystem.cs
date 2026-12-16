@@ -11,7 +11,7 @@ namespace DyingHorizon.Shared.Systems
     public sealed class ProjectileSystem : IEcsSystem
     {
         public const float KnockbackDistance = 0.18f;
-        public const float MutantRespawnSeconds = 12.0f;
+        public const float MutantRespawnSeconds = 45.0f;
         public const float PlayerRespawnSeconds = 5.0f;
 
         private readonly WorldCollision _collision;

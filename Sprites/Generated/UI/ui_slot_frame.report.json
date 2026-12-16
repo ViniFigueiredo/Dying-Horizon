@@ -1,0 +1,42 @@
+{
+  "input": "C:\\Users\\alexa\\.gemini\\antigravity\\brain\\b98c136c-3085-49c3-a3e7-9eba7079aad2\\weapon_slot_frame_1797355858011.jpg",
+  "output": "Assets\\Sprites\\Generated\\UI\\ui_slot_frame.png",
+  "dimensions": {
+    "width": 32,
+    "height": 32
+  },
+  "category": "prop",
+  "recommended_ppu": 16,
+  "opaque_pixels": 1024,
+  "transparent_pixels": 0,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 16,
+  "palette_hex": [
+    "#0C100F",
+    "#121B19",
+    "#141E1A",
+    "#2A2A2A",
+    "#413D38",
+    "#43413B",
+    "#464B46",
+    "#484E4A",
+    "#4D534D",
+    "#555C55",
+    "#585D57",
+    "#646659",
+    "#6A6B5E",
+    "#6D6E61",
+    "#6F7164",
+    "#A9AB96"
+  ],
+  "detected_bg_color": null,
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}

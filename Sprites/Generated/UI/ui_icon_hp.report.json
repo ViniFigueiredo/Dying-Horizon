@@ -1,0 +1,40 @@
+{
+  "input": "C:\\Users\\alexa\\.gemini\\antigravity\\brain\\b98c136c-3085-49c3-a3e7-9eba7079aad2\\pixel_heart_hud_1797355859552.jpg",
+  "output": "Assets\\Sprites\\Generated\\UI\\ui_icon_hp.png",
+  "dimensions": {
+    "width": 24,
+    "height": 24
+  },
+  "category": "item",
+  "recommended_ppu": 16,
+  "opaque_pixels": 324,
+  "transparent_pixels": 252,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#1F050E",
+    "#20070D",
+    "#210710",
+    "#7B0417",
+    "#7D0619",
+    "#81061A",
+    "#C20F2C",
+    "#C30C2B",
+    "#C4102D",
+    "#C50D2C",
+    "#C60F2D",
+    "#FF5A61",
+    "#FF5C62",
+    "#FFFFFF"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}

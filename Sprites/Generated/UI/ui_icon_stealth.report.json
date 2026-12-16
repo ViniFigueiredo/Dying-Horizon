@@ -1,0 +1,40 @@
+{
+  "input": "Sprites\\Generated\\UI\\ui_icon_stealth_raw.jpg",
+  "output": "Assets\\Sprites\\Generated\\UI\\ui_icon_stealth.png",
+  "dimensions": {
+    "width": 24,
+    "height": 24
+  },
+  "category": "item",
+  "recommended_ppu": 16,
+  "opaque_pixels": 162,
+  "transparent_pixels": 414,
+  "partial_alpha_pixels": 0,
+  "has_partial_alpha": false,
+  "unique_colors": 14,
+  "palette_hex": [
+    "#12151D",
+    "#12171B",
+    "#12171D",
+    "#13181E",
+    "#14191F",
+    "#25414C",
+    "#2A4B56",
+    "#2B4A55",
+    "#2C4C57",
+    "#45788B",
+    "#467A8C",
+    "#55AEAF",
+    "#57B1B1",
+    "#FFFFFF"
+  ],
+  "detected_bg_color": "#FF00FF",
+  "unity_import_settings": {
+    "textureType": "Sprite (2D and UI)",
+    "spriteMode": "Single",
+    "filterMode": "Point (no filter)",
+    "textureCompression": "Uncompressed",
+    "generateMipMaps": false,
+    "spritePixelsToUnits": 16
+  }
+}
